@@ -1,0 +1,14 @@
+{
+  "posts": [
+    {
+      "slug": "browser-extensions",
+      "title": "Browser Extensions: The Supply Chain We Forgot to Monitor",
+      "url": "/posts/browser-extensions.html",
+      "date": "2026-11-10",
+      "dateDisplay": "Tuesday, November 10, 2026",
+      "category": "Security & Software Supply Chain",
+      "tags": ["security", "supply chain", "extensions"],
+      "excerpt": "We spend hours securing our CI/CD pipelines and scanning our dependencies. Yet inside every developer's browser, a handful of third-party extensions read every page they visit, appear in no SBOM, and update themselves. An extension has the same risk profile as a software dependency, without any of the controls we apply to dependencies."
+    }
+  ]
+}

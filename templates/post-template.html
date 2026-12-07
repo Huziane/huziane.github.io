@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  GABARIT D'ARTICLE — ne pas publier tel quel.
+  Pour un nouvel article :
+    1. Copie ce fichier vers  posts/<slug>.html   (slug = titre en minuscules-avec-tirets)
+    2. Remplace tout ce qui est entre {{ }}
+    3. Écris le corps dans <div class="prose"> (h2, p, ul, blockquote, pre, table, figure…)
+    4. Ajoute l'entrée correspondante en TÊTE du tableau "posts" de /posts.json
+  La liste de l'accueil et le Blog Archive se mettent à jour tout seuls.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{TITLE}} · huhufaitdesrecherches</title>
+  <meta name="description" content="{{SHORT DESCRIPTION}}">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <h1 class="site-title"><a href="/">huhufaitdesrecherches</a></h1>
+    </header>
+
+    <nav class="subnav">
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="https://github.com/Huziane" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+
+    <div class="content-wrap">
+      <main class="main">
+        <article class="post">
+          <p class="post-date">{{Weekday, Month DD, YYYY}}</p>
+          <h2 class="post-title">{{TITLE}}</h2>
+          <p class="post-byline">By <strong>Huziane Tonawa</strong> · <em>{{CATEGORY}}</em></p>
+
+          <div class="prose">
+            <p>{{First paragraph…}}</p>
+
+            <h2>{{A section heading}}</h2>
+            <p>{{…}}</p>
+          </div>
+
+          <div class="post-footer">
+            Posted at {{Month DD, YYYY}} by Huziane Tonawa
+          </div>
+
+          <div class="comments">
+            <strong>No comments yet.</strong>
+            <p style="margin-top:10px"><a href="/">← Home</a></p>
+          </div>
+        </article>
+      </main>
+
+      <aside class="sidebar">
+        <div class="widget">
+          <h3 class="widget-title">About Me</h3>
+          <div class="about">
+            <img class="avatar" src="/assets/profile.jpg" alt="Huhu" width="72" height="72">
+            <div>
+              <a class="about-name" href="/about.html">Huhu</a>
+              <p class="about-bio">Junior security researcher and developer passionate about cyber investigation and building defensive tools. I enjoy digging into overlooked security topics and turning my findings into practical protections.</p>
+            </div>
+          </div>
+          <p style="margin-top:10px"><a href="/about.html">View my complete profile</a></p>
+        </div>
+
+        <div class="widget">
+          <h3 class="widget-title">Blog Archive</h3>
+          <ul id="blog-archive"></ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>&copy; <span data-year>2026</span> Huziane Tonawa</span>
+      <span><a href="https://github.com/Huziane" target="_blank" rel="noopener">GitHub</a> · <a href="https://www.linkedin.com/in/huziane-tonawa-54974633b/" target="_blank" rel="noopener">LinkedIn</a></span>
+    </footer>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/blog.js"></script>
+</body>
+</html>
