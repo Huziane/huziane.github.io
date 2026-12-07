@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Extensions: The Supply Chain We Forgot to Monitor · huhufaitdesrecherches</title>
+  <meta name="description" content="Security research, write-ups and defensive tooling by Huziane Tonawa.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>(function(){try{var l=localStorage.getItem("site-lang");if(l!=="fr"&&l!=="en"){l=(navigator.language||"en").slice(0,2).toLowerCase()==="fr"?"fr":"en";}var h=document.documentElement;h.setAttribute("data-lang",l);h.setAttribute("lang",l);}catch(e){}})();</script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <h1 class="site-title"><a href="/">huhufaitdesrecherches</a></h1>
+      <button class="lang-toggle" data-lang-toggle type="button">FR</button>
+    </header>
+
+    <nav class="subnav">
+      <a href="/"><span data-lang-fr>Accueil</span><span data-lang-en>Home</span></a>
+      <a href="/about.html"><span data-lang-fr>À propos</span><span data-lang-en>About</span></a>
+      <a href="https://github.com/Huziane" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+
+    <div class="content-wrap">
+      <main class="main">
+        <article class="post">
+          <p class="post-date">Tuesday, November 10, 2026</p>
+          <h2 class="post-title">Browser Extensions: The Supply Chain We Forgot to Monitor</h2>
+          <p class="post-byline">By <strong>Huziane Tonawa</strong> · <em>Security &amp; Software Supply Chain</em></p>
+
+          <div class="prose">
+            <p>We spend hours securing our CI/CD pipelines, scanning our npm and PyPI dependencies, and hardening our container images. Yet inside every developer's browser, a handful of third-party extensions read every page they visit: code repositories, cloud consoles, secrets managers, session cookies. They appear in no SBOM, no scanner looks at them, and they update themselves.</p>
+
+            <blockquote>
+              <p>This post summarizes my research on the topic. My conclusion is simple: <strong>an extension has the same risk profile as a software dependency, without any of the controls we apply to dependencies.</strong> And this pattern extends well beyond the browser.</p>
+            </blockquote>
+
+            <h2>Why this is a structural problem</h2>
+            <p>An extension asks for its permissions once, at install time. After that, three things work against us:</p>
+            <ul>
+              <li>updates are automatic and silent;</li>
+              <li>ownership can change overnight, through a sale or a stolen account;</li>
+              <li>store review is not a security guarantee.</li>
+            </ul>
+            <p>The incidents below show three ways a legitimate extension turns against its users, plus a fourth case where there was never anything legitimate to begin with.</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Pattern</th><th>Notable Incident(s)</th><th>Impact</th><th>Root Cause</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Account Phishing</td><td>Cyberhaven (2024), Copyfish (2017)</td><td>~2.6M users (campaign), 37,000+ (Copyfish)</td><td>Stolen OAuth / developer login</td></tr>
+                  <tr><td>Malicious Acquisition</td><td>The Great Suspender (2021), Nano Adblocker (2020)</td><td>2M+ and ~300,000 installs</td><td>Silent sale to unknown buyer</td></tr>
+                  <tr><td>Compromised Dependency</td><td>AdGuard analytics research</td><td>Group of Chrome extensions</td><td>Server-side modified 3rd-party JS</td></tr>
+                  <tr><td>Malicious from Day 1</td><td>TRANSLATEXT (2024)</td><td>Targeted credential theft</td><td>Fake tool outside official store</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2>Failure mode 1: the developer's account is phished</h2>
+            <p><strong>Cyberhaven (December 2024).</strong> A phishing email led an employee to grant a malicious OAuth authorization. The attacker was able to publish a poisoned version of the extension, which passed the Chrome Web Store review and installed itself through auto-update, with no click required. The broader campaign hit around thirty extensions and roughly 2.6 million users, with session tokens and API keys as the targets.</p>
+            <p><strong>Copyfish (2017).</strong> The same playbook, seven years earlier: a fake Google login page, the developer account is stolen, the extension is moved to the attacker's account and receives an ad-injection update. More than 37,000 users were affected before the original team regained control.</p>
+
+            <h2>Failure mode 2: the malicious acquisition</h2>
+            <p><strong>The Great Suspender (2021).</strong> A tab-management extension with over 2 million users, sold to an unknown buyer. The new owners added tracking and remote code execution capability through the usual update channel. No technical flaw was needed: only a change of hands.</p>
+            <p><strong>Nano Adblocker (2020).</strong> Around 300,000 combined installs. A few weeks after the sale, an update exfiltrated browsing data (IP address, visited URLs, clicked links) and even made browsers like hundreds of Instagram posts without the users' knowledge. It was the maker of a competing extension who spotted the code, not the store's review.</p>
+
+            <h2>Failure mode 3: the compromised third-party dependency</h2>
+            <p>AdGuard researchers discovered a group of Chrome extensions that all loaded the same third-party analytics script. That script was modified server-side to inject obfuscated JavaScript into every page visited, alternating between a clean response and a malicious one to evade detection. The extensions' own code never changed: their dependency did.</p>
+
+            <h2>A fourth pattern: malicious from the start</h2>
+            <p>TRANSLATEXT (2024). A fake Chrome translation extension, attributed by Zscaler to the North Korean group Kimsuky, distributed outside the official store to steal credentials, cookies, and screenshots from South Korean researchers. No compromise, no acquisition: a fake tool, one click away from installation. A translation extension has to send text to a server to work anyway, which makes its behavior hard to tell apart from an honest tool.</p>
+
+            <h2>Risk by design: when nobody was hacked</h2>
+            <p>At DEF CON 33 (2025), researcher Marek Tóth showed that 10 of 11 tested password managers could have their autofill interface hidden and hijacked by a malicious page, with a single click from the victim. Around 40 million installations were affected. No extension was compromised: the architecture itself creates the risk.</p>
+
+            <h2>Same pattern, different platform: VS Code and AI tools</h2>
+            <p>The problem goes beyond the browser. On May 18, 2026, a trojanized version of the Nx Console extension for VS Code (v18.95.0, about 2.2 million cumulative installs, verified publisher) stayed live for 18 minutes on the Marketplace, from 12:30 to 12:48 UTC. That was enough: auto-update delivered it to developers, including a GitHub employee, and roughly 3,800 internal GitHub repositories were exfiltrated. OpenAI, Mistral AI, and Grafana Labs also confirmed impacts.</p>
+            <p>The starting point was a chain of stolen tokens: a compromise of the TanStack repository on May 11 yielded the GitHub token of an Nx contributor, which carried the right to publish the extension. The malware stole classic developer secrets (1Password vaults, npm tokens, GitHub tokens, AWS credentials), but also Claude Code configuration files. This is one of the first documented cases where AI coding assistant credentials are targeted as loot in their own right.</p>
+            <p>A useful clarification: the official Claude Code extension was not compromised in this incident. It was among the targets of the credential stealer, not the attack vector.</p>
+            <p>The lessons mirror those of browser extensions exactly: the "verified publisher" badge proves the publisher's identity, not the security of each release, and VS Code extensions run with the developer's privileges, with no per-extension sandbox.</p>
+
+            <h2>The Binance case: three abused trusts in five months</h2>
+            <p>In November 2026, Binance published the incident report of a $6.34 billion attack that the FBI attributed to North Korea. Binance describes it as a multi-stage campaign, and it illustrates several of the patterns seen above on its own.</p>
+            <p><strong>June: a tampered installer.</strong> An engineer on the Wallet DevOps team searched for a popular AI coding tool on a search engine and downloaded a tampered version of Homebrew, the macOS package manager. The security team detected the anomaly, replaced the machine, and rotated credentials, but the attacker now knew the engineer and his colleagues.</p>
+            <p><strong>September: a fake job interview.</strong> Another engineer was contacted on a legitimate job platform by a fake project director. After a first video interview, where the interviewer shared a social media account to build trust, the second interview ended with an "assignment" to download onto the work computer. The repository contained malicious code that executed during setup: it deleted the real pyenv executable and replaced it with a booby-trapped version, opened communication with an attacker-controlled server, then erased its traces. This previously unseen malware was not detected by the endpoint protection tools.</p>
+            <p><strong>October 20: an internal AI tool as a springboard.</strong> From the compromised computer, the attacker used an internal AI tool to take control of the machines of two other engineers, one of whom held a container deployment token.</p>
+            <p><strong>October 29: the signing service.</strong> Between 17:15 and 19:56, he logged onto the third engineer's computer, reused the stolen token, deployed a container, and launched the attack script against the transaction-signing infrastructure.</p>
+            <p>This case involves no browser extension, but the report indicates that among the 57 North Korea-linked threats Binance blocked in 2026 were malware disguised as developer tools, compromised packages, and browser extensions.</p>
+            <p>For my topic, the lesson is twofold. First, the entry point was neither a software flaw nor sophisticated malware at the start: it was a trusted installation channel (a package manager, an exercise repository). Second, the internal AI tool became an amplifier: once one machine was compromised, it was used to extend access to others. The AI tools used by technical teams are now an attack surface in their own right.</p>
+
+            <h2>What we can do in practice</h2>
+            <ul>
+              <li>Treat extensions as dependencies: inventory, approval, version pinning where possible.</li>
+              <li>Monitor changes, not just installation: new permissions between two versions, changes of owner or maintainer.</li>
+              <li>Re-evaluate periodically rather than approving once.</li>
+              <li>Disable automatic updates for sensitive extensions, especially in development environments.</li>
+              <li>Verify the source of every installer: go through official sites rather than a search engine result, and never run a "technical exercise" from an unknown recruiter on a work machine.</li>
+              <li>Keep secrets out of plaintext config files (API keys, tokens), and prefer short-lived, narrowly scoped tokens.</li>
+              <li>Treat AI tools separately: extensions, coding assistants, and internal tools widen the access surface and can serve as a springboard after a first compromise.</li>
+            </ul>
+
+            <h2>Putting it into practice: how ExtWatch works</h2>
+            <p>To turn these recommendations into something concrete, I have been building <strong>ExtWatch</strong>, a defensive monitoring tool designed to treat browser and editor extensions like trackable dependencies.</p>
+            <p>Rather than relying on store badges or one-time reviews, ExtWatch focuses on what an extension asks for and what changes between versions. Its pipeline works in five steps:</p>
+            <ol>
+              <li><strong>Safe, non-executing unpacking.</strong> Every extension package (.crx, .xpi, .zip for browsers, or .vsix for VS Code) is treated as untrusted input. Files are extracted without executing anything, with strict checks against zip-slip paths, zip bombs, and symlinks.</li>
+              <li><strong>Declarative manifest parsing.</strong> The tool extracts normalized metadata (permissions, host patterns, and activation events) from manifest.json (MV2/MV3) or package.json without evaluating code.</li>
+              <li><strong>Version-to-version diffing &amp; static checks.</strong> Instead of scanning every release in isolation, ExtWatch compares a new version against the previous one stored in a local SQLite history, highlighting newly added permissions, broader host access, or suspicious code changes.</li>
+              <li><strong>Deterministic risk scoring &amp; explainable alerts.</strong> A configurable YAML risk dictionary scores each finding and generates plain-language alerts tied strictly to observed evidence, so an engineer can quickly see why an update was flagged.</li>
+              <li><strong>Watchlist &amp; local dashboard.</strong> A YAML watchlist tracks chosen extensions (from local packages or the Open VSX API), and a local FastAPI dashboard lets you inspect version history, risk scores, and evidence in one place.</li>
+            </ol>
+
+            <figure class="post-figure">
+              <img src="/assets/extwatch-dashboard.png" alt="ExtWatch local dashboard: an upload zone for extension archives, monitored-extension stats, and a list of analyzed extensions with their risk scores.">
+              <figcaption>
+                <span data-lang-en>The ExtWatch dashboard: drop a browser or VS Code extension, get a deterministic risk score and per-version evidence, all running locally (optional local LLM analysis via Ollama).</span>
+                <span data-lang-fr>Le tableau de bord ExtWatch : on dépose une extension (navigateur ou VS Code) et on obtient un score de risque déterministe et les preuves par version, le tout en local (analyse IA locale optionnelle via Ollama).</span>
+              </figcaption>
+            </figure>
+
+            <h2>Going further: a demonstration</h2>
+            <p>Alongside ExtWatch, I built harmless demo extensions that show what an extension with broad permissions can see and send, without exfiltrating anything. They serve as teaching material: the difference between an honest tool and a malicious one is the intent of the server on the other end, and that intent is invisible from the store listing.</p>
+
+            <h3>Stay tuned!</h3>
+            <p>Both ExtWatch and the demo extensions are currently in final polish in a private repository and will be released as open source soon. If you're interested in trying them out or following the release, keep an eye on this space: I'll update this post with the GitHub link as soon as everything goes live!</p>
+
+            <h2>Sources</h2>
+            <ul>
+              <li>Darktrace, Sekoia, The Register: Cyberhaven campaign (2024 and 2025)</li>
+              <li>Security Affairs, BleepingComputer: Copyfish (2017)</li>
+              <li>Ars Technica: Nano Adblocker (2020)</li>
+              <li>AdGuard (A. Meshkov): injected third-party analytics script</li>
+              <li>Zscaler ThreatLabz, The Hacker News: TRANSLATEXT (2024)</li>
+              <li>Marek Tóth, BleepingComputer: DOM-based clickjacking (DEF CON 33)</li>
+              <li>Cloud Security Alliance, Help Net Security, BleepingComputer, The Hacker News: Nx Console and GitHub (May 2026)</li>
+              <li>Binance (incident report, November 3, 2026), BleepingComputer, The Register, Help Net Security: Binance attack</li>
+            </ul>
+          </div>
+
+          <div class="post-footer">
+            <span data-lang-en>Posted at November 10, 2026 by Huziane Tonawa</span><span data-lang-fr>Publié le 10 novembre 2026 par Huziane Tonawa</span>
+          </div>
+
+          <div class="comments">
+            <strong data-lang-en>No comments yet.</strong><strong data-lang-fr>Aucun commentaire pour l'instant.</strong>
+            <p style="margin-top:10px"><a href="/"><span data-lang-en>← Home</span><span data-lang-fr>← Accueil</span></a></p>
+          </div>
+        </article>
+      </main>
+
+      <aside class="sidebar">
+        <div class="widget">
+          <h3 class="widget-title"><span data-lang-en>About Me</span><span data-lang-fr>À propos de moi</span></h3>
+          <div class="about">
+            <img class="avatar" src="/assets/profile.jpg" alt="Huhu" width="72" height="72">
+            <div>
+              <a class="about-name" href="/about.html">Huhu</a>
+              <p class="about-bio">
+                <span data-lang-en>Junior security researcher and developer passionate about cyber investigation and building defensive tools. I enjoy digging into overlooked security topics and turning my findings into practical protections.</span>
+                <span data-lang-fr>Chercheur en sécurité junior et développeur, passionné d'investigation cyber et de création d'outils défensifs. J'aime creuser des sujets de sécurité négligés et transformer mes découvertes en protections concrètes.</span>
+              </p>
+            </div>
+          </div>
+          <p style="margin-top:10px"><a href="/about.html"><span data-lang-en>View my complete profile</span><span data-lang-fr>Voir mon profil complet</span></a></p>
+        </div>
+
+        <div class="widget">
+          <h3 class="widget-title"><span data-lang-en>Blog Archive</span><span data-lang-fr>Archives</span></h3>
+          <ul>
+            <li><a href="/posts/browser-extensions.html"><span data-lang-en>November 2026</span><span data-lang-fr>Novembre 2026</span></a> (1)</li>
+          </ul>
+        </div>
+
+        <div class="widget">
+          <h3 class="widget-title"><span data-lang-en>Labels</span><span data-lang-fr>Libellés</span></h3>
+          <ul>
+            <li><span class="muted" style="color:var(--muted)">security</span></li>
+            <li><span class="muted" style="color:var(--muted)">supply chain</span></li>
+          </ul>
+        </div>
+
+        <div class="widget">
+          <h3 class="widget-title"><span data-lang-en>Search This Blog</span><span data-lang-fr>Rechercher</span></h3>
+          <form class="search-box" onsubmit="return false;">
+            <input type="search" aria-label="Search" placeholder="">
+            <button type="submit">Search</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span>&copy; <span data-year>2026</span> Huziane Tonawa</span>
+      <span><a href="https://github.com/Huziane" target="_blank" rel="noopener">GitHub</a></span>
+    </footer>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
