@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,60 +10,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script>(function(){try{var l=localStorage.getItem("site-lang");if(l!=="fr"&&l!=="en"){l=(navigator.language||"en").slice(0,2).toLowerCase()==="fr"?"fr":"en";}var h=document.documentElement;h.setAttribute("data-lang",l);h.setAttribute("lang",l);}catch(e){}})();</script>
 </head>
 <body>
   <div class="page">
     <header class="masthead">
       <h1 class="site-title"><a href="/">huhufaitdesrecherches</a></h1>
-      <button class="lang-toggle" data-lang-toggle type="button">FR</button>
     </header>
 
     <nav class="subnav">
-      <a href="/"><span data-lang-fr>Accueil</span><span data-lang-en>Home</span></a>
-      <a href="/about.html" aria-current="page"><span data-lang-fr>À propos</span><span data-lang-en>About</span></a>
+      <a href="/">Home</a>
+      <a href="/about.html" aria-current="page">About</a>
       <a href="https://github.com/Huziane" target="_blank" rel="noopener">GitHub</a>
     </nav>
 
     <div class="content-wrap">
       <main class="main">
         <article class="post">
-          <h2 class="post-title"><span data-lang-en>About me</span><span data-lang-fr>À propos de moi</span></h2>
+          <h2 class="post-title">About me</h2>
           <div class="prose">
             <div class="about" style="margin-bottom:20px">
               <img class="avatar" src="/assets/profile.jpg" alt="Huhu" style="flex-basis:96px;width:96px;height:96px">
               <div>
                 <strong style="font-size:17px;color:var(--heading)">Huziane Tonawa</strong><br>
-                <span style="color:var(--muted)">« Huhu »</span>
+                <span style="color:var(--muted)">"Huhu"</span>
               </div>
             </div>
-            <div data-lang-en>
-              <p>Junior security researcher and developer passionate about cyber investigation and building defensive tools. I enjoy digging into overlooked security topics and turning my findings into practical protections.</p>
-              <p>This blog is where I publish my research and write-ups: browser and editor extension security, software supply chain, and the defensive tools I build along the way (like <strong>ExtWatch</strong>).</p>
-              <h2>Get in touch</h2>
-              <ul>
-                <li>GitHub: <a href="https://github.com/Huziane" target="_blank" rel="noopener">@Huziane</a></li>
-                <li><em>Add your other links here (X, LinkedIn, email…).</em></li>
-              </ul>
-            </div>
-            <div data-lang-fr>
-              <p>Chercheur en sécurité junior et développeur, passionné d'investigation cyber et de création d'outils défensifs. J'aime creuser des sujets de sécurité négligés et transformer mes découvertes en protections concrètes.</p>
-              <p>Ce blog est l'endroit où je publie mes recherches et write-ups : sécurité des extensions de navigateur et d'éditeur, supply chain logicielle, et les outils défensifs que je construis en chemin (comme <strong>ExtWatch</strong>).</p>
-              <h2>Me contacter</h2>
-              <ul>
-                <li>GitHub : <a href="https://github.com/Huziane" target="_blank" rel="noopener">@Huziane</a></li>
-                <li><em>Ajoute ici tes autres liens (X, LinkedIn, mail…).</em></li>
-              </ul>
-            </div>
+            <p>Junior security researcher and developer passionate about cyber investigation and building defensive tools. I enjoy digging into overlooked security topics and turning my findings into practical protections.</p>
+            <p>This blog is where I publish my research and write-ups: browser and editor extension security, software supply chain, and the defensive tools I build along the way (like <strong>ExtWatch</strong>).</p>
+            <h2>Get in touch</h2>
+            <ul>
+              <li>GitHub: <a href="https://github.com/Huziane" target="_blank" rel="noopener">@Huziane</a></li>
+              <li><em>Add your other links here (X, LinkedIn, email…).</em></li>
+            </ul>
           </div>
         </article>
       </main>
 
       <aside class="sidebar">
         <div class="widget">
-          <h3 class="widget-title"><span data-lang-en>Links</span><span data-lang-fr>Liens</span></h3>
+          <h3 class="widget-title">Links</h3>
           <ul>
-            <li><a href="/"><span data-lang-en>Home</span><span data-lang-fr>Accueil</span></a></li>
+            <li><a href="/">Home</a></li>
             <li><a href="https://github.com/Huziane" target="_blank" rel="noopener">GitHub</a></li>
           </ul>
         </div>

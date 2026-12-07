@@ -1,7 +1,7 @@
 # huhufaitdesrecherches — github.io
 
 Version GitHub Pages de mon blog ([version Blogspot](https://huhufaisdesrecherches.blogspot.com/)).
-Blog de recherche en cybersécurité, HTML/CSS pur, bilingue FR/EN.
+Blog de recherche en cybersécurité, HTML/CSS pur, en anglais.
 En ligne sur : https://huziane.github.io
 
 ## Structure
@@ -14,19 +14,10 @@ En ligne sur : https://huziane.github.io
 ├── posts/
 │   └── browser-extensions.html     # Permalien de l'article
 ├── css/style.css                   # Thème (réplique Blogger bleu clair, 2 colonnes)
-├── js/main.js                      # Bascule de langue FR/EN
+├── js/main.js                      # Petits utilitaires (année du footer)
 ├── assets/favicon.svg
 └── .nojekyll                       # Désactive le build Jekyll de GitHub Pages
 ```
-
-## Bilingue
-Chaque texte d'interface existe en deux versions :
-- `<span data-lang-fr>…</span>` → affiché en français
-- `<span data-lang-en>…</span>` → affiché en anglais
-
-Le bouton `FR`/`EN` (en haut à droite) bascule tout le site. La langue est mémorisée.
-L'article « Browser Extensions » est pour l'instant en anglais uniquement (comme sur Blogspot) ;
-la traduction française peut être ajoutée.
 
 ## Ajouter un article
 1. Copie `posts/browser-extensions.html` vers `posts/mon-article.html`.

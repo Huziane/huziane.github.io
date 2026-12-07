@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,26 +9,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script>(function(){try{var l=localStorage.getItem("site-lang");if(l!=="fr"&&l!=="en"){l=(navigator.language||"en").slice(0,2).toLowerCase()==="fr"?"fr":"en";}var h=document.documentElement;h.setAttribute("data-lang",l);h.setAttribute("lang",l);}catch(e){}})();</script>
 </head>
 <body>
   <div class="page">
     <header class="masthead">
       <h1 class="site-title"><a href="/">huhufaitdesrecherches</a></h1>
-      <button class="lang-toggle" data-lang-toggle type="button">FR</button>
     </header>
     <nav class="subnav">
-      <a href="/"><span data-lang-fr>Accueil</span><span data-lang-en>Home</span></a>
-      <a href="/about.html"><span data-lang-fr>À propos</span><span data-lang-en>About</span></a>
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
     </nav>
 
     <div class="center-screen">
       <p class="code">404</p>
-      <p>
-        <span data-lang-fr>Cette page n'existe pas (ou plus).</span>
-        <span data-lang-en>This page doesn't exist (anymore).</span>
-      </p>
-      <a class="btn" href="/"><span data-lang-fr>Retour à l'accueil</span><span data-lang-en>Back home</span></a>
+      <p>This page doesn't exist (anymore).</p>
+      <a class="btn" href="/">Back home</a>
     </div>
 
     <footer class="site-footer">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-lang="en">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,18 +10,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script>(function(){try{var l=localStorage.getItem("site-lang");if(l!=="fr"&&l!=="en"){l=(navigator.language||"en").slice(0,2).toLowerCase()==="fr"?"fr":"en";}var h=document.documentElement;h.setAttribute("data-lang",l);h.setAttribute("lang",l);}catch(e){}})();</script>
 </head>
 <body>
   <div class="page">
     <header class="masthead">
       <h1 class="site-title"><a href="/">huhufaitdesrecherches</a></h1>
-      <button class="lang-toggle" data-lang-toggle type="button">FR</button>
     </header>
 
     <nav class="subnav">
-      <a href="/"><span data-lang-fr>Accueil</span><span data-lang-en>Home</span></a>
-      <a href="/about.html"><span data-lang-fr>À propos</span><span data-lang-en>About</span></a>
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
       <a href="https://github.com/Huziane" target="_blank" rel="noopener">GitHub</a>
     </nav>
 
@@ -118,10 +116,7 @@
 
             <figure class="post-figure">
               <img src="/assets/extwatch-dashboard.png" alt="ExtWatch local dashboard: an upload zone for extension archives, monitored-extension stats, and a list of analyzed extensions with their risk scores.">
-              <figcaption>
-                <span data-lang-en>The ExtWatch dashboard: drop a browser or VS Code extension, get a deterministic risk score and per-version evidence, all running locally (optional local LLM analysis via Ollama).</span>
-                <span data-lang-fr>Le tableau de bord ExtWatch : on dépose une extension (navigateur ou VS Code) et on obtient un score de risque déterministe et les preuves par version, le tout en local (analyse IA locale optionnelle via Ollama).</span>
-              </figcaption>
+              <figcaption>The ExtWatch dashboard: drop a browser or VS Code extension, get a deterministic risk score and per-version evidence, all running locally (optional local LLM analysis via Ollama).</figcaption>
             </figure>
 
             <h2>Going further: a demonstration</h2>
@@ -144,49 +139,46 @@
           </div>
 
           <div class="post-footer">
-            <span data-lang-en>Posted at November 10, 2026 by Huziane Tonawa</span><span data-lang-fr>Publié le 10 novembre 2026 par Huziane Tonawa</span>
+            Posted at November 10, 2026 by Huziane Tonawa
           </div>
 
           <div class="comments">
-            <strong data-lang-en>No comments yet.</strong><strong data-lang-fr>Aucun commentaire pour l'instant.</strong>
-            <p style="margin-top:10px"><a href="/"><span data-lang-en>← Home</span><span data-lang-fr>← Accueil</span></a></p>
+            <strong>No comments yet.</strong>
+            <p style="margin-top:10px"><a href="/">← Home</a></p>
           </div>
         </article>
       </main>
 
       <aside class="sidebar">
         <div class="widget">
-          <h3 class="widget-title"><span data-lang-en>About Me</span><span data-lang-fr>À propos de moi</span></h3>
+          <h3 class="widget-title">About Me</h3>
           <div class="about">
             <img class="avatar" src="/assets/profile.jpg" alt="Huhu" width="72" height="72">
             <div>
               <a class="about-name" href="/about.html">Huhu</a>
-              <p class="about-bio">
-                <span data-lang-en>Junior security researcher and developer passionate about cyber investigation and building defensive tools. I enjoy digging into overlooked security topics and turning my findings into practical protections.</span>
-                <span data-lang-fr>Chercheur en sécurité junior et développeur, passionné d'investigation cyber et de création d'outils défensifs. J'aime creuser des sujets de sécurité négligés et transformer mes découvertes en protections concrètes.</span>
-              </p>
+              <p class="about-bio">Junior security researcher and developer passionate about cyber investigation and building defensive tools. I enjoy digging into overlooked security topics and turning my findings into practical protections.</p>
             </div>
           </div>
-          <p style="margin-top:10px"><a href="/about.html"><span data-lang-en>View my complete profile</span><span data-lang-fr>Voir mon profil complet</span></a></p>
+          <p style="margin-top:10px"><a href="/about.html">View my complete profile</a></p>
         </div>
 
         <div class="widget">
-          <h3 class="widget-title"><span data-lang-en>Blog Archive</span><span data-lang-fr>Archives</span></h3>
+          <h3 class="widget-title">Blog Archive</h3>
           <ul>
-            <li><a href="/posts/browser-extensions.html"><span data-lang-en>November 2026</span><span data-lang-fr>Novembre 2026</span></a> (1)</li>
+            <li><a href="/posts/browser-extensions.html">November 2026</a> (1)</li>
           </ul>
         </div>
 
         <div class="widget">
-          <h3 class="widget-title"><span data-lang-en>Labels</span><span data-lang-fr>Libellés</span></h3>
+          <h3 class="widget-title">Labels</h3>
           <ul>
-            <li><span class="muted" style="color:var(--muted)">security</span></li>
-            <li><span class="muted" style="color:var(--muted)">supply chain</span></li>
+            <li><span style="color:var(--muted)">security</span></li>
+            <li><span style="color:var(--muted)">supply chain</span></li>
           </ul>
         </div>
 
         <div class="widget">
-          <h3 class="widget-title"><span data-lang-en>Search This Blog</span><span data-lang-fr>Rechercher</span></h3>
+          <h3 class="widget-title">Search This Blog</h3>
           <form class="search-box" onsubmit="return false;">
             <input type="search" aria-label="Search" placeholder="">
             <button type="submit">Search</button>

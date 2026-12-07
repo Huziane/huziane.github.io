@@ -21,9 +21,6 @@
   --serif:"PT Serif", Georgia, "Times New Roman", serif;
 }
 
-html[data-lang="fr"] [data-lang-en] { display: none !important; }
-html[data-lang="en"] [data-lang-fr] { display: none !important; }
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
@@ -64,15 +61,6 @@ a:hover { color: var(--link-hover); text-decoration: underline; }
 }
 .site-title a { color: var(--teal); }
 .site-title a:hover { color: var(--teal); text-decoration: none; }
-
-.lang-toggle {
-  position: absolute; top: 16px; right: 20px;
-  font-family: var(--sans); font-size: 12px; cursor: pointer;
-  background: #ffffffcc; color: var(--muted);
-  border: 1px solid #cdd8de; border-radius: 4px;
-  padding: 4px 9px; line-height: 1;
-}
-.lang-toggle:hover { color: var(--teal); border-color: var(--teal); }
 
 /* ---------------- Navigation secondaire ---------------- */
 .subnav {
