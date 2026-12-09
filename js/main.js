@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------
-   main.js — petits utilitaires
+   main.js - petits utilitaires
    --------------------------------------------------------- */
 (function () {
   "use strict";

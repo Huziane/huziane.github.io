@@ -1,4 +1,4 @@
-# huhufaitdesrecherches — github.io
+# huhufaitdesrecherches - github.io
 
 Version GitHub Pages de mon blog ([version Blogspot](https://huhufaisdesrecherches.blogspot.com/)).
 Blog de recherche en cybersécurité, HTML/CSS pur, en anglais.

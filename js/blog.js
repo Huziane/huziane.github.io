@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------
-   blog.js — génère la liste d'articles (accueil) et le
+   blog.js - génère la liste d'articles (accueil) et le
    Blog Archive (barre latérale) à partir de /posts.json.
    Publier un article : créer sa page HTML + ajouter une
    entrée dans posts.json. Rien d'autre à modifier.

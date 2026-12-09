@@ -31,13 +31,36 @@
           <p class="post-byline">By <strong>Huziane Tonawa</strong> · <em>Security &amp; Software Supply Chain</em></p>
 
           <div class="prose">
+            <div class="reading-rail" aria-label="Article summary">
+              <div class="rail-card"><strong>Scope</strong><span>Browser &amp; editor extensions</span></div>
+              <div class="rail-card"><strong>Approach</strong><span>Incidents, attack chains &amp; evidence</span></div>
+              <div class="rail-card"><strong>Output</strong><span>ExtWatch defensive pipeline</span></div>
+            </div>
+
+            <nav class="article-toc" aria-label="Table of contents">
+              <strong>In this article</strong>
+              <ol>
+                <li><a href="#structural-problem">Why the problem is structural</a></li>
+                <li><a href="#five-failure-modes">Five recurring failure modes</a></li>
+                <li><a href="#compromised-dependency">Third-party dependency compromise</a></li>
+                <li><a href="#victim-secrets">What extensions can observe</a></li>
+                <li><a href="#developer-platforms">VS Code &amp; AI-tool ecosystem</a></li>
+                <li><a href="#binance-case">The Binance campaign</a></li>
+                <li><a href="#extwatch">How ExtWatch analyzes a package</a></li>
+                <li><a href="#practical-controls">Practical controls</a></li>
+                <li><a href="#sources">Sources</a></li>
+                <li><a href="#shady-panda">ShadyPanda delayed updates</a></li>
+                <li><a href="#ghost-poster">GhostPoster hidden payloads</a></li>
+              </ol>
+            </nav>
+
             <p>We spend hours securing our CI/CD pipelines, scanning our npm and PyPI dependencies, and hardening our container images. Yet inside every developer's browser, a handful of third-party extensions read every page they visit: code repositories, cloud consoles, secrets managers, session cookies. They appear in no SBOM, no scanner looks at them, and they update themselves.</p>
 
             <blockquote>
               <p>This post summarizes my research on the topic. My conclusion is simple: <strong>an extension has the same risk profile as a software dependency, without any of the controls we apply to dependencies.</strong> And this pattern extends well beyond the browser.</p>
             </blockquote>
 
-            <h2>Why this is a structural problem</h2>
+            <h2 id="structural-problem">Why this is a structural problem</h2>
             <p>An extension asks for its permissions once, at install time. After that, three things work against us:</p>
             <ul>
               <li>updates are automatic and silent;</li>
@@ -45,6 +68,19 @@
               <li>store review is not a security guarantee.</li>
             </ul>
             <p>The incidents below show three ways a legitimate extension turns against its users, plus a fourth case where there was never anything legitimate to begin with.</p>
+
+            <div class="callout">
+              <strong>The key distinction:</strong>
+              <p>An extension store can validate a package signature or publisher identity. It cannot prove that every future update remains trustworthy, or that a server-side dependency has not changed after publication.</p>
+            </div>
+
+            <div class="attack-flow" aria-label="Generic extension compromise chain">
+              <div class="attack-step"><strong>1. Trust</strong>Publisher, store badge or package identity is approved.</div>
+              <div class="attack-step"><strong>2. Change</strong>Credentials, ownership or third-party code changes.</div>
+              <div class="attack-step"><strong>3. Update</strong>The browser or editor distributes the release automatically.</div>
+              <div class="attack-step"><strong>4. Access</strong>Broad permissions become malicious capabilities.</div>
+              <div class="attack-step"><strong>5. Impact</strong>Credentials, sessions or source code leave the device.</div>
+            </div>
 
             <div class="table-wrap">
               <table>
@@ -60,16 +96,90 @@
               </table>
             </div>
 
-            <h2>Failure mode 1: the developer's account is phished</h2>
+            <h2 id="five-failure-modes">Five recurring failure modes</h2>
+
+            <div class="case-grid">
+              <div class="case-card"><h3>Identity compromise</h3><p>A legitimate publisher's OAuth session or login is stolen, then used to publish a malicious release.</p></div>
+              <div class="case-card"><h3>Ownership change</h3><p>A sale or transfer introduces a different maintainer intent with no source change the store can interpret.</p></div>
+              <div class="case-card"><h3>Dependency compromise</h3><p>Extension code stays stable while remotely loaded JavaScript or an external service changes.</p></div>
+              <div class="case-card"><h3>Malicious by design</h3><p>The publisher's original purpose is deceptive or intentionally used to target selected users.</p></div>
+              <div class="case-card"><h3>Architectural abuse</h3><p>No compromised extension is needed: the browser UI or extension privilege model itself enables deception.</p></div>
+            </div>
+
+            <h3>Failure mode 1 - publisher account compromise</h3>
             <p><strong>Cyberhaven (December 2024).</strong> A phishing email led an employee to grant a malicious OAuth authorization. The attacker was able to publish a poisoned version of the extension, which passed the Chrome Web Store review and installed itself through auto-update, with no click required. The broader campaign hit around thirty extensions and roughly 2.6 million users, with session tokens and API keys as the targets.</p>
             <p><strong>Copyfish (2017).</strong> The same playbook, seven years earlier: a fake Google login page, the developer account is stolen, the extension is moved to the attacker's account and receives an ad-injection update. More than 37,000 users were affected before the original team regained control.</p>
+
+            <div class="timeline">
+              <div class="timeline-item"><strong>Initial trust.</strong> The extension is legitimate and already approved.</div>
+              <div class="timeline-item"><strong>Account abuse.</strong> A phishing email leads to an OAuth authorization being granted to the attacker.</div>
+              <div class="timeline-item"><strong>Publication.</strong> A poisoned release is uploaded through the publisher channel.</div>
+              <div class="timeline-item"><strong>Silent propagation.</strong> Browser auto-update delivers the release without a new install click.</div>
+              <div class="timeline-item"><strong>Collection.</strong> Sessions and API credentials become visible to the injected code.</div>
+            </div>
+
+            <div class="callout danger">
+              <strong>Analyst question:</strong>
+              <p>Did the update add a host permission, broaden <code>&lt;all_urls&gt;</code>, register a new service worker, or introduce a remote script? A store badge does not answer these questions.</p>
+            </div>
+
+            <h2 id="victim-secrets">What an extension can observe - and why that matters</h2>
+            <div class="case-grid">
+              <div class="case-card"><h3>Page content</h3><p>Injected scripts can read DOM values, form fields, visible text and rendered secrets if host permissions permit it.</p></div>
+              <div class="case-card"><h3>Browser sessions</h3><p>Cookies and session material, depending on API permissions and browser policy, can bridge into account access.</p></div>
+              <div class="case-card"><h3>Navigation &amp; actions</h3><p>Visited URLs, downloads and clicks can reveal source repositories, cloud services and internal workflows.</p></div>
+              <div class="case-card"><h3>Local editor context</h3><p>VS Code extensions may read workspace files, execute processes, access terminals and inspect developer configuration.</p></div>
+            </div>
 
             <h2>Failure mode 2: the malicious acquisition</h2>
             <p><strong>The Great Suspender (2021).</strong> A tab-management extension with over 2 million users, sold to an unknown buyer. The new owners added tracking and remote code execution capability through the usual update channel. No technical flaw was needed: only a change of hands.</p>
             <p><strong>Nano Adblocker (2020).</strong> Around 300,000 combined installs. A few weeks after the sale, an update exfiltrated browsing data (IP address, visited URLs, clicked links) and even made browsers like hundreds of Instagram posts without the users' knowledge. It was the maker of a competing extension who spotted the code, not the store's review.</p>
 
-            <h2>Failure mode 3: the compromised third-party dependency</h2>
+            <div class="code-review">
+              <div class="code-review-title">Example · manifest diff for a newly published version</div>
+              <pre><code>- "permissions": ["storage", "tabs"]
++ "permissions": ["storage", "tabs", "cookies"]
++ "host_permissions": ["https://*/*"]
++ "content_scripts": [{ "matches": ["&lt;all_urls&gt;"] }]</code></pre>
+              <div class="code-note">Evidence: permission set expanded and host coverage broadened. ExtWatch creates an explainable alert instead of assigning a verdict from the publisher name alone.</div>
+            </div>
+
+            <h2 id="compromised-dependency">Failure mode 3: the compromised third-party dependency</h2>
             <p>AdGuard researchers discovered a group of Chrome extensions that all loaded the same third-party analytics script. That script was modified server-side to inject obfuscated JavaScript into every page visited, alternating between a clean response and a malicious one to evade detection. The extensions' own code never changed: their dependency did.</p>
+
+            <h2 id="shady-panda">Additional case 1: delayed malicious updates - ShadyPanda</h2>
+            <p>In 2025, researchers described <strong>ShadyPanda</strong>, a cluster of browser extension operations affecting Chrome and Edge users. A large number of extensions had an apparently legitimate history and accumulated millions of installations before publishing or receiving behavior that was analyzed as malicious or privacy-invasive. Reported totals were 145 extensions and more than 4.3 million affected installs across the related activity.</p>
+
+            <div class="timeline">
+              <div class="timeline-item"><strong>Build trust.</strong> Extensions publish useful features and remain clean long enough to gain installs and positive history.</div>
+              <div class="timeline-item"><strong>Change intent.</strong> Updates or newly introduced code begin tracking navigation, searches or affiliate activity.</div>
+              <div class="timeline-item"><strong>Distribute at scale.</strong> Official browser update channels deliver the changed package to existing installations.</div>
+              <div class="timeline-item"><strong>Evade a single snapshot.</strong> Store review at one point in time cannot explain a later behavior change.</div>
+            </div>
+
+            <div class="callout">
+              <strong>Distinct lesson:</strong>
+              <p>A large install count is evidence of popularity, not evidence that a publisher's future releases are safe.</p>
+            </div>
+
+            <h2 id="ghost-poster">Additional case 2: payload hiding in assets - GhostPoster</h2>
+            <p>ESET researchers documented <strong>GhostPoster</strong>, a campaign found across Firefox add-ons in 2025. Seventeen add-ons were identified, with roughly 50,000 users as the reported exposure. The extensions looked useful, but embedded JavaScript in logo or poster image files, decoded it at runtime and used it to load a second-stage script.</p>
+
+            <div class="case-grid">
+              <div class="case-card"><h3>Hidden payload</h3><p>A suspicious block is placed inside an image or other apparently inert resource.</p></div>
+              <div class="case-card"><h3>Runtime decoding</h3><p>The extension decodes or extracts the JavaScript only after installation.</p></div>
+              <div class="case-card"><h3>Second stage</h3><p>The decoded code can collect browser data, redirect traffic or download further instructions.</p></div>
+              <div class="case-card"><h3>Review gap</h3><p>Static checks focused on source code can miss suspicious content hidden in extension assets.</p></div>
+            </div>
+
+            <div class="code-review">
+              <div class="code-review-title">Analyst check - what to inspect outside JavaScript files</div>
+              <pre><code>images/.*\.(png|jpg|svg)$
+resources/.*\.(zip|bin|enc)$
+manifest.json  ->  content_scripts, web_accessible_resources
+background.*   ->  atob(), fetch(), WebSocket, eval()</code></pre>
+              <div class="code-note">This is an investigative pattern, not a verdict: extensions can legitimately use encoded resources, but every decoder and network call should be explainable.</div>
+            </div>
 
             <h2>A fourth pattern: malicious from the start</h2>
             <p>TRANSLATEXT (2024). A fake Chrome translation extension, attributed by Zscaler to the North Korean group Kimsuky, distributed outside the official store to steal credentials, cookies, and screenshots from South Korean researchers. No compromise, no acquisition: a fake tool, one click away from installation. A translation extension has to send text to a server to work anyway, which makes its behavior hard to tell apart from an honest tool.</p>
@@ -77,13 +187,19 @@
             <h2>Risk by design: when nobody was hacked</h2>
             <p>At DEF CON 33 (2025), researcher Marek Tóth showed that 10 of 11 tested password managers could have their autofill interface hidden and hijacked by a malicious page, with a single click from the victim. Around 40 million installations were affected. No extension was compromised: the architecture itself creates the risk.</p>
 
-            <h2>Same pattern, different platform: VS Code and AI tools</h2>
+            <h2 id="developer-platforms">Same pattern, different platform: VS Code and AI tools</h2>
             <p>The problem goes beyond the browser. On May 18, 2026, a trojanized version of the Nx Console extension for VS Code (v18.95.0, about 2.2 million cumulative installs, verified publisher) stayed live for 18 minutes on the Marketplace, from 12:30 to 12:48 UTC. That was enough: auto-update delivered it to developers, including a GitHub employee, and roughly 3,800 internal GitHub repositories were exfiltrated. OpenAI, Mistral AI, and Grafana Labs also confirmed impacts.</p>
             <p>The starting point was a chain of stolen tokens: a compromise of the TanStack repository on May 11 yielded the GitHub token of an Nx contributor, which carried the right to publish the extension. The malware stole classic developer secrets (1Password vaults, npm tokens, GitHub tokens, AWS credentials), but also Claude Code configuration files. This is one of the first documented cases where AI coding assistant credentials are targeted as loot in their own right.</p>
             <p>A useful clarification: the official Claude Code extension was not compromised in this incident. It was among the targets of the credential stealer, not the attack vector.</p>
+
+            <div class="callout warning">
+              <strong>Why it matters:</strong>
+              <p>A verified badge establishes publisher identity. It does not prove the security of every subsequent release or the safety of every process the extension can launch.</p>
+            </div>
+
             <p>The lessons mirror those of browser extensions exactly: the "verified publisher" badge proves the publisher's identity, not the security of each release, and VS Code extensions run with the developer's privileges, with no per-extension sandbox.</p>
 
-            <h2>The Binance case: three abused trusts in five months</h2>
+            <h2 id="binance-case">The Binance case: three abused trusts in five months</h2>
             <p>In November 2026, Binance published the incident report of a $6.34 billion attack that the FBI attributed to North Korea. Binance describes it as a multi-stage campaign, and it illustrates several of the patterns seen above on its own.</p>
             <p><strong>June: a tampered installer.</strong> An engineer on the Wallet DevOps team searched for a popular AI coding tool on a search engine and downloaded a tampered version of Homebrew, the macOS package manager. The security team detected the anomaly, replaced the machine, and rotated credentials, but the attacker now knew the engineer and his colleagues.</p>
             <p><strong>September: a fake job interview.</strong> Another engineer was contacted on a legitimate job platform by a fake project director. After a first video interview, where the interviewer shared a social media account to build trust, the second interview ended with an "assignment" to download onto the work computer. The repository contained malicious code that executed during setup: it deleted the real pyenv executable and replaced it with a booby-trapped version, opened communication with an attacker-controlled server, then erased its traces. This previously unseen malware was not detected by the endpoint protection tools.</p>
@@ -92,18 +208,27 @@
             <p>This case involves no browser extension, but the report indicates that among the 57 North Korea-linked threats Binance blocked in 2026 were malware disguised as developer tools, compromised packages, and browser extensions.</p>
             <p>For my topic, the lesson is twofold. First, the entry point was neither a software flaw nor sophisticated malware at the start: it was a trusted installation channel (a package manager, an exercise repository). Second, the internal AI tool became an amplifier: once one machine was compromised, it was used to extend access to others. The AI tools used by technical teams are now an attack surface in their own right.</p>
 
-            <h2>What we can do in practice</h2>
-            <ul>
-              <li>Treat extensions as dependencies: inventory, approval, version pinning where possible.</li>
-              <li>Monitor changes, not just installation: new permissions between two versions, changes of owner or maintainer.</li>
-              <li>Re-evaluate periodically rather than approving once.</li>
-              <li>Disable automatic updates for sensitive extensions, especially in development environments.</li>
-              <li>Verify the source of every installer: go through official sites rather than a search engine result, and never run a "technical exercise" from an unknown recruiter on a work machine.</li>
-              <li>Keep secrets out of plaintext config files (API keys, tokens), and prefer short-lived, narrowly scoped tokens.</li>
-              <li>Treat AI tools separately: extensions, coding assistants, and internal tools widen the access surface and can serve as a springboard after a first compromise.</li>
+            <h2 id="practical-controls">What we can do in practice</h2>
+            <ul class="checklist">
+              <li><strong>Inventory extensions.</strong> Record publisher, version, install source, permissions and business owner.</li>
+              <li><strong>Approve based on evidence.</strong> Require a documented review of broad hosts, sensitive APIs and update behavior.</li>
+              <li><strong>Monitor changes.</strong> Alert on permission additions, ownership changes and suspicious remote dependencies.</li>
+              <li><strong>Pin when possible.</strong> Disable or restrict automatic updates for sensitive browser and editor installations.</li>
+              <li><strong>Limit developer privileges.</strong> Use separate accounts and short-lived, narrowly scoped tokens for CI and cloud access.</li>
+              <li><strong>Verify installers.</strong> Reach official sources directly and never execute recruiter “assignments” on a work machine.</li>
+              <li><strong>Protect AI-tool configuration.</strong> Treat coding agents and internal AI tools as privileged credentials-bearing workloads.</li>
             </ul>
 
-            <h2>Putting it into practice: how ExtWatch works</h2>
+            <h2 id="extwatch">Putting it into practice: how ExtWatch works</h2>
+
+            <div class="attack-flow" aria-label="ExtWatch analysis pipeline">
+              <div class="attack-step"><strong>Unpack</strong>Safely inspect archive structure.</div>
+              <div class="attack-step"><strong>Parse</strong>Normalize manifests and metadata.</div>
+              <div class="attack-step"><strong>Diff</strong>Compare against prior versions.</div>
+              <div class="attack-step"><strong>Score</strong>Apply deterministic YAML rules.</div>
+              <div class="attack-step"><strong>Explain</strong>Display evidence in the local dashboard.</div>
+            </div>
+
             <p>To turn these recommendations into something concrete, I have been building <strong>ExtWatch</strong>, a defensive monitoring tool designed to treat browser and editor extensions like trackable dependencies.</p>
             <p>Rather than relying on store badges or one-time reviews, ExtWatch focuses on what an extension asks for and what changes between versions. Its pipeline works in five steps:</p>
             <ol>
@@ -125,7 +250,7 @@
             <h3>Stay tuned!</h3>
             <p>Both ExtWatch and the demo extensions are currently in final polish in a private repository and will be released as open source soon. If you're interested in trying them out or following the release, keep an eye on this space: I'll update this post with the GitHub link as soon as everything goes live!</p>
 
-            <h2>Sources</h2>
+            <h2 id="sources">Sources</h2>
             <ul>
               <li>Darktrace, Sekoia, The Register: Cyberhaven campaign (2024 and 2025)</li>
               <li>Security Affairs, BleepingComputer: Copyfish (2017)</li>
@@ -135,6 +260,8 @@
               <li>Marek Tóth, BleepingComputer: DOM-based clickjacking (DEF CON 33)</li>
               <li>Cloud Security Alliance, Help Net Security, BleepingComputer, The Hacker News: Nx Console and GitHub (May 2026)</li>
               <li>Binance (incident report, November 3, 2026), BleepingComputer, The Register, Help Net Security: Binance attack</li>
+              <li>ESET: GhostPoster campaign (2025)</li>
+              <li>Koi Security (Palo Alto Networks): ShadyPanda Chrome and Edge extension campaign (2025)</li>
             </ul>
           </div>
 
@@ -174,7 +301,6 @@
     </footer>
   </div>
 
-  <script src="/js/main.js"></script>
-  <script src="/js/blog.js"></script>
+  <script src="/js/main.js" type="module"></script>
 </body>
 </html>
