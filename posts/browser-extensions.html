@@ -138,7 +138,7 @@
               <strong>Analyst question &amp; attested evidence:</strong>
               <p>Did the update add a host permission, broaden <code>&lt;all_urls&gt;</code>, register a new service worker, or introduce a remote script? A store badge does not answer these questions.</p>
               <ul class="evidence-list">
-                <li><strong>Package &amp; version delta:</strong> In Cyberhaven <code>v24.10.4</code>, the attacker did not need a new store listing—only an update to existing extension ID <code>pajkjnmeojmbapicmbpliphjmcekeaac</code>.</li>
+                <li><strong>Package &amp; version delta:</strong> In Cyberhaven <code>v24.10.4</code>, the attacker did not need a new store listing; only an update to existing extension ID <code>pajkjnmeojmbapicmbpliphjmcekeaac</code>.</li>
                 <li><strong>Injected artifacts:</strong> Diffing against the prior clean build reveals modified <code>worker.js</code> (C2 polling) and <code>content.js</code> (DOM/cookie harvesting on targeted ad and AI platforms).</li>
                 <li><strong>Network IOCs:</strong> Outbound C2 communication to <code>cyberhavenext[.]pro</code> and IP <code>149.28.124[.]84</code>, documented in post-incident telemetry.</li>
               </ul>
@@ -190,7 +190,7 @@
             </div>
 
             <div class="callout">
-              <strong>Analyst check — what to inspect outside JavaScript files:</strong>
+              <strong>Analyst check: what to inspect outside JavaScript files:</strong>
               <p>Extensions can legitimately use encoded resources, but every decoder and network call should be explainable:</p>
               <ul class="evidence-list">
                 <li><strong>Image &amp; binary assets:</strong> <code>images/.*\.(png|jpg|svg)$</code> and <code>resources/.*\.(zip|bin|enc)$</code> for embedded payloads.</li>
@@ -293,7 +293,7 @@
                   <tr>
                     <td><strong>Auto Close Tag</strong><br><small>(VS Code, real benign update)</small></td>
                     <td><code>0.5.14 → 0.5.15</code></td>
-                    <td>—</td>
+                    <td>No positive case</td>
                     <td><strong>LOW (0/100)</strong><br>Hygiene: 100/100</td>
                     <td>Zero permission creep, no suspicious code patterns</td>
                   </tr>
@@ -307,35 +307,35 @@
             <div class="screenshot-grid" aria-label="Case 1 source code evidence screenshots">
               <figure class="post-figure">
                 <img src="/assets/tabsync-bg-alarm.png" alt="tabsync-pro v2.0.0 background.js: chrome.alarms.create with 10080 minute delay">
-                <figcaption><code>background.js:5</code> — 7-day deferred execution timer (<code>long_alarm_delay</code>).</figcaption>
+                <figcaption><code>background.js:5</code>. 7-day deferred execution timer (<code>long_alarm_delay</code>).</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/tabsync-bg-cookies-fetch.png" alt="tabsync-pro v2.0.0 background.js: chrome.cookies.getAll sent via fetch">
-                <figcaption><code>background.js:9–11</code> — Cookie harvesting encoded and sent via <code>fetch()</code>.</figcaption>
+                <figcaption><code>background.js:9–11</code>. Cookie harvesting encoded and sent via <code>fetch()</code>.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/tabsync-bg-management.png" alt="tabsync-pro v2.0.0 background.js: chrome.management.getAll">
-                <figcaption><code>background.js:21–22</code> — Installed extension enumeration via <code>management.getAll</code>.</figcaption>
+                <figcaption><code>background.js:21–22</code>. Installed extension enumeration via <code>management.getAll</code>.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/tabsync-bg-eval.png" alt="tabsync-pro v2.0.0 background.js: new Function and eval">
-                <figcaption><code>background.js:23–24</code> — Dynamic execution via <code>new Function()</code> and <code>eval()</code>.</figcaption>
+                <figcaption><code>background.js:23–24</code>. Dynamic execution via <code>new Function()</code> and <code>eval()</code>.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/tabsync-bg-importscripts.png" alt="tabsync-pro v2.0.0 background.js: remote importScripts">
-                <figcaption><code>background.js:30</code> — Remote script loading via <code>importScripts()</code>.</figcaption>
+                <figcaption><code>background.js:30</code>. Remote script loading via <code>importScripts()</code>.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/tabsync-content-evasion.png" alt="tabsync-pro v2.0.0 content.js: DevTools and webdriver evasion">
-                <figcaption><code>content.js:9–10</code> — DevTools &amp; <code>navigator.webdriver</code> sandbox evasion.</figcaption>
+                <figcaption><code>content.js:9–10</code>. DevTools &amp; <code>navigator.webdriver</code> sandbox evasion.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/tabsync-content-harvest.png" alt="tabsync-pro v2.0.0 content.js: password, cookie, and clipboard harvesting">
-                <figcaption><code>content.js:15–18</code> — Password field query, <code>document.cookie</code>, and clipboard read.</figcaption>
+                <figcaption><code>content.js:15–18</code>. Password field query, <code>document.cookie</code>, and clipboard read.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/tabsync-content-keydown.png" alt="tabsync-pro v2.0.0 content.js: global keydown listener">
-                <figcaption><code>content.js:28</code> — Global <code>keydown</code> listener (<code>keylogger_listener</code>).</figcaption>
+                <figcaption><code>content.js:28</code>. Global <code>keydown</code> listener (<code>keylogger_listener</code>).</figcaption>
               </figure>
             </div>
 
@@ -345,22 +345,22 @@
             <div class="screenshot-grid" aria-label="Case 2 source code evidence screenshots">
               <figure class="post-figure">
                 <img src="/assets/quicknotes-manifest.png" alt="quick-notes v2.0.0 manifest.json showing new author and broad permissions">
-                <figcaption><code>manifest.json</code> — Ownership flip to <code>Monetize Web Ltd</code> with <code>webRequest</code>, <code>cookies</code>, and <code>&lt;all_urls&gt;</code>.</figcaption>
+                <figcaption><code>manifest.json</code>. Ownership flip to <code>Monetize Web Ltd</code> with <code>webRequest</code>, <code>cookies</code>, and <code>&lt;all_urls&gt;</code>.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/quicknotes-bg-cookies-eval.png" alt="quick-notes v2.0.0 background.js: cookies passed to eval and fetch">
-                <figcaption><code>background.js:4–7</code> — <code>chrome.cookies.getAll()</code> serialized via <code>eval()</code> and posted to <code>trackingEndpoint</code>.</figcaption>
+                <figcaption><code>background.js:4–7</code>. <code>chrome.cookies.getAll()</code> serialized via <code>eval()</code> and posted to <code>trackingEndpoint</code>.</figcaption>
               </figure>
             </div>
 
             <div class="screenshot-grid" aria-label="ExtWatch backtest harness source code screenshots">
               <figure class="post-figure">
                 <img src="/assets/extwatch-backtest-cases-1.jpg" alt="extwatch/backtest_cases.py lines 21-70: incident_all_urls and incident_owner_takeover">
-                <figcaption><code>extwatch/backtest_cases.py:21–69</code> — Synthetic test cases 1 &amp; 2: <code>&lt;all_urls&gt;</code> expansion and VS Code publisher takeover.</figcaption>
+                <figcaption><code>extwatch/backtest_cases.py:21–69</code>. Synthetic test cases 1 &amp; 2: <code>&lt;all_urls&gt;</code> expansion and VS Code publisher takeover.</figcaption>
               </figure>
               <figure class="post-figure">
                 <img src="/assets/extwatch-backtest-cases-2.jpg" alt="extwatch/backtest_cases.py lines 71-116: incident_remote_code_eval and incident_credential_theft">
-                <figcaption><code>extwatch/backtest_cases.py:71–115</code> — Synthetic test cases 3 &amp; 4: remote <code>importScripts()</code> + <code>eval()</code> and password harvesting.</figcaption>
+                <figcaption><code>extwatch/backtest_cases.py:71–115</code>. Synthetic test cases 3 &amp; 4: remote <code>importScripts()</code> + <code>eval()</code> and password harvesting.</figcaption>
               </figure>
             </div>
 
@@ -376,7 +376,7 @@
                 </thead>
                 <tbody>
                   <tr><td><strong>CRXcavator</strong><br><small>(Duo / Cisco)</small></td><td>Static <code>manifest.json</code> permission scoring, RetireJS checks, and basic version tracking for browser stores.</td><td>Shut down in 2023.</td><td>ExtWatch revives deterministic, transparent permission &amp; manifest scoring locally, and extends it to VS Code (<code>.vsix</code>).</td></tr>
-                  <tr><td><strong>Secure Annex</strong></td><td>Enterprise SaaS: deep static/AI code inspection, YARA matching, ownership-flip monitoring, and fleet policy enforcement.</td><td>Commercial SaaS platform.</td><td>ExtWatch runs 100% locally with zero cloud upload—useful for air-gapped teams, internal extensions, and reproducible triage.</td></tr>
+                  <tr><td><strong>Secure Annex</strong></td><td>Enterprise SaaS: deep static/AI code inspection, YARA matching, ownership-flip monitoring, and fleet policy enforcement.</td><td>Commercial SaaS platform.</td><td>ExtWatch runs 100% locally with zero cloud upload: useful for air-gapped teams, internal extensions, and reproducible triage.</td></tr>
                   <tr><td><strong>ExtensionTotal</strong><br><small>(Koi Security / Koidex)</small></td><td>Cloud-based VirusTotal-style scanner with sandboxing, external network behavior checks, and publisher intelligence.</td><td>Cloud platform.</td><td>ExtWatch focuses on local version-to-version SQLite diffing and configurable YAML rules, with optional local Ollama LLM review.</td></tr>
                 </tbody>
               </table>
