@@ -47,6 +47,8 @@
                 <li><a href="#developer-platforms">VS Code &amp; AI-tool ecosystem</a></li>
                 <li><a href="#binance-case">The Binance campaign</a></li>
                 <li><a href="#extwatch">How ExtWatch analyzes a package</a></li>
+                <li><a href="#extwatch-tests">ExtWatch tests: clean vs malicious diffs</a></li>
+                <li><a href="#tool-comparison">Why ExtWatch? Tool comparison</a></li>
                 <li><a href="#practical-controls">Practical controls</a></li>
                 <li><a href="#sources">Sources</a></li>
                 <li><a href="#shady-panda">ShadyPanda delayed updates</a></li>
@@ -118,9 +120,29 @@
               <div class="timeline-item"><strong>Collection.</strong> Sessions and API credentials become visible to the injected code.</div>
             </div>
 
+            <div class="flow-chart" aria-label="Cyberhaven v24.10.4 attack and network flow">
+              <div class="flow-chart-title">Investigation Flow · Cyberhaven v24.10.4 (Dec 24–26, 2024)</div>
+              <div class="flow-chart-nodes">
+                <div class="flow-node"><strong>1. Initial Access (Dec 24)</strong>OAuth phishing ("Privacy Policy Extension") tricks a developer into granting access to the Chrome Web Store publisher account, bypassing MFA.</div>
+                <div class="flow-connector">↓</div>
+                <div class="flow-node danger"><strong>2. Poisoned Release (Dec 25)</strong>Trojanized update <code>v24.10.4</code> (ID: <code>pajkjnmeojmbapicmbpliphjmcekeaac</code>) passes store review and auto-updates ~400,000 enterprise browsers.</div>
+                <div class="flow-connector">↓</div>
+                <div class="flow-node danger"><strong>3. Execution (<code>worker.js</code> + <code>content.js</code>)</strong>Modified service worker fetches remote C2 config; injected content script harvests session cookies, tokens, and browser data on targeted sites.</div>
+                <div class="flow-connector">↓</div>
+                <div class="flow-node danger"><strong>4. Network Exfiltration &amp; Detection</strong>Persistent outbound beaconing / HTTP POSTs to attacker infrastructure: <code>cyberhavenext[.]pro</code> (resolving to <code>149.28.124[.]84</code>), flagged by network anomaly detection (Darktrace).</div>
+                <div class="flow-connector">↓</div>
+                <div class="flow-node remediation"><strong>5. Containment (Dec 26)</strong>Malicious package removed within ~60 minutes of internal detection; clean release <code>v24.10.5</code> published.</div>
+              </div>
+            </div>
+
             <div class="callout danger">
-              <strong>Analyst question:</strong>
+              <strong>Analyst question &amp; attested evidence:</strong>
               <p>Did the update add a host permission, broaden <code>&lt;all_urls&gt;</code>, register a new service worker, or introduce a remote script? A store badge does not answer these questions.</p>
+              <ul class="evidence-list">
+                <li><strong>Package &amp; version delta:</strong> In Cyberhaven <code>v24.10.4</code>, the attacker did not need a new store listing—only an update to existing extension ID <code>pajkjnmeojmbapicmbpliphjmcekeaac</code>.</li>
+                <li><strong>Injected artifacts:</strong> Diffing against the prior clean build reveals modified <code>worker.js</code> (C2 polling) and <code>content.js</code> (DOM/cookie harvesting on targeted ad and AI platforms).</li>
+                <li><strong>Network IOCs:</strong> Outbound C2 communication to <code>cyberhavenext[.]pro</code> and IP <code>149.28.124[.]84</code>, documented in post-incident telemetry.</li>
+              </ul>
             </div>
 
             <h2 id="victim-secrets">What an extension can observe - and why that matters</h2>
@@ -135,13 +157,9 @@
             <p><strong>The Great Suspender (2021).</strong> A tab-management extension with over 2 million users, sold to an unknown buyer. The new owners added tracking and remote code execution capability through the usual update channel. No technical flaw was needed: only a change of hands.</p>
             <p><strong>Nano Adblocker (2020).</strong> Around 300,000 combined installs. A few weeks after the sale, an update exfiltrated browsing data (IP address, visited URLs, clicked links) and even made browsers like hundreds of Instagram posts without the users' knowledge. It was the maker of a competing extension who spotted the code, not the store's review.</p>
 
-            <div class="code-review">
-              <div class="code-review-title">Example · manifest diff for a newly published version</div>
-              <pre><code>- "permissions": ["storage", "tabs"]
-+ "permissions": ["storage", "tabs", "cookies"]
-+ "host_permissions": ["https://*/*"]
-+ "content_scripts": [{ "matches": ["&lt;all_urls&gt;"] }]</code></pre>
-              <div class="code-note">Evidence: permission set expanded and host coverage broadened. ExtWatch creates an explainable alert instead of assigning a verdict from the publisher name alone.</div>
+            <div class="callout">
+              <strong>What an analyst checks after an ownership change:</strong>
+              <p>A newly published version often reveals intent through its manifest delta: <code>permissions</code> expanding from <code>["storage", "tabs"]</code> to include <code>"cookies"</code>, <code>host_permissions</code> broadening to <code>"https://*/*"</code>, or <code>content_scripts</code> matching <code>"&lt;all_urls&gt;"</code>. ExtWatch creates an explainable alert on these diffs instead of assigning a verdict from the publisher name alone.</p>
             </div>
 
             <h2 id="compromised-dependency">Failure mode 3: the compromised third-party dependency</h2>
@@ -172,13 +190,14 @@
               <div class="case-card"><h3>Review gap</h3><p>Static checks focused on source code can miss suspicious content hidden in extension assets.</p></div>
             </div>
 
-            <div class="code-review">
-              <div class="code-review-title">Analyst check - what to inspect outside JavaScript files</div>
-              <pre><code>images/.*\.(png|jpg|svg)$
-resources/.*\.(zip|bin|enc)$
-manifest.json  ->  content_scripts, web_accessible_resources
-background.*   ->  atob(), fetch(), WebSocket, eval()</code></pre>
-              <div class="code-note">This is an investigative pattern, not a verdict: extensions can legitimately use encoded resources, but every decoder and network call should be explainable.</div>
+            <div class="callout">
+              <strong>Analyst check — what to inspect outside JavaScript files:</strong>
+              <p>Extensions can legitimately use encoded resources, but every decoder and network call should be explainable:</p>
+              <ul class="evidence-list">
+                <li><strong>Image &amp; binary assets:</strong> <code>images/.*\.(png|jpg|svg)$</code> and <code>resources/.*\.(zip|bin|enc)$</code> for embedded payloads.</li>
+                <li><strong>Manifest exposure:</strong> <code>manifest.json</code> entries for <code>content_scripts</code> and <code>web_accessible_resources</code>.</li>
+                <li><strong>Runtime decoders &amp; sinks:</strong> <code>background.*</code> calls to <code>atob()</code>, <code>fetch()</code>, <code>WebSocket</code>, or <code>eval()</code>.</li>
+              </ul>
             </div>
 
             <h2>A fourth pattern: malicious from the start</h2>
@@ -193,8 +212,13 @@ background.*   ->  atob(), fetch(), WebSocket, eval()</code></pre>
             <p>A useful clarification: the official Claude Code extension was not compromised in this incident. It was among the targets of the credential stealer, not the attack vector.</p>
 
             <div class="callout warning">
-              <strong>Why it matters:</strong>
+              <strong>Why it matters &amp; attested evidence:</strong>
               <p>A verified badge establishes publisher identity. It does not prove the security of every subsequent release or the safety of every process the extension can launch.</p>
+              <ul class="evidence-list">
+                <li><strong>Verified publisher, compromised release:</strong> Nx Console (<code>nrwl.angular-console</code>) held a verified publisher badge when <code>v18.95.0</code> (CVE-2026-48027) was published on May 18, 2026 (12:30–12:48 UTC) using a stolen contributor token.</li>
+                <li><strong>Execution on workspace open:</strong> Opening a repository in VS Code triggered retrieval of an obfuscated ~498 KB second-stage payload from an orphan commit in <code>nrwl/nx</code>, with no per-extension OS sandbox.</li>
+                <li><strong>Documented impact:</strong> Harvested GitHub, npm, AWS, Kubernetes, HashiCorp Vault, 1Password, and Claude Code credentials, leading to ~3,800–4,300 internal GitHub repositories being exfiltrated.</li>
+              </ul>
             </div>
 
             <p>The lessons mirror those of browser extensions exactly: the "verified publisher" badge proves the publisher's identity, not the security of each release, and VS Code extensions run with the developer's privileges, with no per-extension sandbox.</p>
@@ -243,6 +267,123 @@ background.*   ->  atob(), fetch(), WebSocket, eval()</code></pre>
               <img src="/assets/extwatch-dashboard.png" alt="ExtWatch local dashboard: an upload zone for extension archives, monitored-extension stats, and a list of analyzed extensions with their risk scores.">
               <figcaption>The ExtWatch dashboard: drop a browser or VS Code extension, get a deterministic risk score and per-version evidence, all running locally (optional local LLM analysis via Ollama).</figcaption>
             </figure>
+
+            <h2 id="extwatch-tests">Testing ExtWatch: clean vs. malicious version diffs</h2>
+            <p>To verify that ExtWatch catches real supply-chain patterns without flooding analysts on routine updates, I ran <code>extwatch analyze</code> and <code>extwatch diff</code> across clean-to-malicious update pairs and benign controls.</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Case</th><th>Transition</th><th>Baseline (v1)</th><th>Diff Verdict (v2)</th><th>Key Signals Detected</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>TabSync &amp; Clipboard Pro</strong><br><small>(Chrome, synthetic takeover)</small></td>
+                    <td><code>1.0.0 → 2.0.0</code></td>
+                    <td>LOW (0/100)<br>Hygiene: 100/100</td>
+                    <td><strong>CRITICAL (100/100)</strong><br>Hygiene: 0/100</td>
+                    <td>Author flip, <code>&lt;all_urls&gt;</code> + 6 sensitive perms, <code>importScripts()</code>, <code>eval()</code>, keylogger, cross-context taint, sleeper time-gate</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Quick Notes Helper</strong><br><small>(Chrome, malicious sale)</small></td>
+                    <td><code>1.0.0 → 2.0.0</code></td>
+                    <td>LOW (0/100)<br>Hygiene: 85/100</td>
+                    <td><strong>CRITICAL (100/100)</strong><br>Hygiene: 58/100</td>
+                    <td>Author &amp; email flip, <code>cookies</code> + <code>webRequest</code> + <code>&lt;all_urls&gt;</code>, new host <code>telemetry.data-broker.biz</code>, cookie-to-<code>eval</code> flow</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Auto Close Tag</strong><br><small>(VS Code, real benign update)</small></td>
+                    <td><code>0.5.14 → 0.5.15</code></td>
+                    <td>—</td>
+                    <td><strong>LOW (0/100)</strong><br>Hygiene: 100/100</td>
+                    <td>Zero permission creep, no suspicious code patterns</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Case 1 · TabSync &amp; Clipboard Pro (<code>v1.0.0 → v2.0.0</code>)</h3>
+            <p>Clean <code>v1.0.0</code> scored <code>0/100</code> (Hygiene: <code>100/100</code>). Running <code>extwatch diff</code> on <code>v2.0.0</code> raises a <code>CRITICAL (100/100)</code> alert, flagging the author change, <code>&lt;all_urls&gt;</code> escalation, cross-context taint chain (<code>content.js:15 → background.js:11</code>), and the following source-code indicators:</p>
+
+            <div class="screenshot-grid" aria-label="Case 1 source code evidence screenshots">
+              <figure class="post-figure">
+                <img src="/assets/tabsync-bg-alarm.png" alt="tabsync-pro v2.0.0 background.js: chrome.alarms.create with 10080 minute delay">
+                <figcaption><code>background.js:5</code> — 7-day deferred execution timer (<code>long_alarm_delay</code>).</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/tabsync-bg-cookies-fetch.png" alt="tabsync-pro v2.0.0 background.js: chrome.cookies.getAll sent via fetch">
+                <figcaption><code>background.js:9–11</code> — Cookie harvesting encoded and sent via <code>fetch()</code>.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/tabsync-bg-management.png" alt="tabsync-pro v2.0.0 background.js: chrome.management.getAll">
+                <figcaption><code>background.js:21–22</code> — Installed extension enumeration via <code>management.getAll</code>.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/tabsync-bg-eval.png" alt="tabsync-pro v2.0.0 background.js: new Function and eval">
+                <figcaption><code>background.js:23–24</code> — Dynamic execution via <code>new Function()</code> and <code>eval()</code>.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/tabsync-bg-importscripts.png" alt="tabsync-pro v2.0.0 background.js: remote importScripts">
+                <figcaption><code>background.js:30</code> — Remote script loading via <code>importScripts()</code>.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/tabsync-content-evasion.png" alt="tabsync-pro v2.0.0 content.js: DevTools and webdriver evasion">
+                <figcaption><code>content.js:9–10</code> — DevTools &amp; <code>navigator.webdriver</code> sandbox evasion.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/tabsync-content-harvest.png" alt="tabsync-pro v2.0.0 content.js: password, cookie, and clipboard harvesting">
+                <figcaption><code>content.js:15–18</code> — Password field query, <code>document.cookie</code>, and clipboard read.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/tabsync-content-keydown.png" alt="tabsync-pro v2.0.0 content.js: global keydown listener">
+                <figcaption><code>content.js:28</code> — Global <code>keydown</code> listener (<code>keylogger_listener</code>).</figcaption>
+              </figure>
+            </div>
+
+            <h3>Case 2 · Quick Notes Helper (<code>v1.0.0 → v2.0.0</code>)</h3>
+            <p>Clean <code>v1.0.0</code> scored <code>0/100</code> (Hygiene: <code>85/100</code>). In <code>v2.0.0</code>, <code>extwatch diff</code> detects the ownership flip (<code>Alice Dev</code> → <code>Monetize Web Ltd</code>), <code>&lt;all_urls&gt;</code> + <code>cookies</code> + <code>webRequest</code> escalation, new destination <code>telemetry.data-broker.biz</code>, and the intra-file cookie-to-<code>eval()</code> flow:</p>
+
+            <div class="screenshot-grid" aria-label="Case 2 source code evidence screenshots">
+              <figure class="post-figure">
+                <img src="/assets/quicknotes-manifest.png" alt="quick-notes v2.0.0 manifest.json showing new author and broad permissions">
+                <figcaption><code>manifest.json</code> — Ownership flip to <code>Monetize Web Ltd</code> with <code>webRequest</code>, <code>cookies</code>, and <code>&lt;all_urls&gt;</code>.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/quicknotes-bg-cookies-eval.png" alt="quick-notes v2.0.0 background.js: cookies passed to eval and fetch">
+                <figcaption><code>background.js:4–7</code> — <code>chrome.cookies.getAll()</code> serialized via <code>eval()</code> and posted to <code>trackingEndpoint</code>.</figcaption>
+              </figure>
+            </div>
+
+            <div class="screenshot-grid" aria-label="ExtWatch backtest harness source code screenshots">
+              <figure class="post-figure">
+                <img src="/assets/extwatch-backtest-cases-1.jpg" alt="extwatch/backtest_cases.py lines 21-70: incident_all_urls and incident_owner_takeover">
+                <figcaption><code>extwatch/backtest_cases.py:21–69</code> — Synthetic test cases 1 &amp; 2: <code>&lt;all_urls&gt;</code> expansion and VS Code publisher takeover.</figcaption>
+              </figure>
+              <figure class="post-figure">
+                <img src="/assets/extwatch-backtest-cases-2.jpg" alt="extwatch/backtest_cases.py lines 71-116: incident_remote_code_eval and incident_credential_theft">
+                <figcaption><code>extwatch/backtest_cases.py:71–115</code> — Synthetic test cases 3 &amp; 4: remote <code>importScripts()</code> + <code>eval()</code> and password harvesting.</figcaption>
+              </figure>
+            </div>
+
+            <p>In addition, ExtWatch's synthetic back-test harness (<code>extwatch backtest</code>) passes 7/7 cases (4/4 true positives, 0/3 false positives). On complex real-world bundles such as Dark Reader (<code>4.9.134 → 4.9.135</code>), bundled TypeScript helpers and UI <code>keypress</code> listeners still trigger false-positive heuristics (<code>100/100</code>), which is an active area for AST-level refinement.</p>
+
+            <h2 id="tool-comparison">Why ExtWatch? Positioning against existing tools</h2>
+            <p>Several well-known platforms already address parts of the extension security problem. Rather than replacing enterprise SaaS platforms, ExtWatch is built to fill a specific gap for individual researchers, DevSecOps teams, and privacy-sensitive environments:</p>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Tool</th><th>Approach &amp; Scope</th><th>Status / Access</th><th>How ExtWatch differs</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>CRXcavator</strong><br><small>(Duo / Cisco)</small></td><td>Static <code>manifest.json</code> permission scoring, RetireJS checks, and basic version tracking for browser stores.</td><td>Shut down in 2023.</td><td>ExtWatch revives deterministic, transparent permission &amp; manifest scoring locally, and extends it to VS Code (<code>.vsix</code>).</td></tr>
+                  <tr><td><strong>Secure Annex</strong></td><td>Enterprise SaaS: deep static/AI code inspection, YARA matching, ownership-flip monitoring, and fleet policy enforcement.</td><td>Commercial SaaS platform.</td><td>ExtWatch runs 100% locally with zero cloud upload—useful for air-gapped teams, internal extensions, and reproducible triage.</td></tr>
+                  <tr><td><strong>ExtensionTotal</strong><br><small>(Koi Security / Koidex)</small></td><td>Cloud-based VirusTotal-style scanner with sandboxing, external network behavior checks, and publisher intelligence.</td><td>Cloud platform.</td><td>ExtWatch focuses on local version-to-version SQLite diffing and configurable YAML rules, with optional local Ollama LLM review.</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p>In short, ExtWatch brings <strong>local-first, auditable, version-to-version diffing</strong> to both browser (<code>.crx</code>, <code>.xpi</code>, <code>.zip</code>) and editor (<code>.vsix</code>) extensions without requiring an enterprise SaaS subscription or sending internal packages to third-party servers.</p>
 
             <h2>Going further: a demonstration</h2>
             <p>Alongside ExtWatch, I built harmless demo extensions that show what an extension with broad permissions can see and send, without exfiltrating anything. They serve as teaching material: the difference between an honest tool and a malicious one is the intent of the server on the other end, and that intent is invisible from the store listing.</p>
