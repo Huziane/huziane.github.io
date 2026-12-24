@@ -700,7 +700,13 @@ body {
 }
 
 @media (max-width: 860px) {
-  .page { border-left: 0; border-right: 0; }
+  .page {
+    border-left: 0;
+    border-right: 0;
+    background: rgba(9, 14, 27, 0.54);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
   .content-wrap { flex-direction: column; padding: 24px 20px 40px; gap: 32px; }
   .sidebar { width: 100%; flex-basis: auto; border-top: 1px solid var(--rule); padding-top: 24px; }
   .masthead, .subnav, .site-footer { padding-left: 20px; padding-right: 20px; }

@@ -358,26 +358,36 @@
       if (!reduceMotion) requestAnimationFrame(draw);
     }
 
-    var lastSpark = 0;
-    window.addEventListener("pointermove", function (event) {
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-      pointer.active = true;
-
-      var now = performance.now();
-      if (!reduceMotion && now - lastSpark > 45) {
-        lastSpark = now;
+    function spawnSparks(x, y, count, speed) {
+      for (var i = 0; i < count; i++) {
         sparks.push({
-          x: event.clientX + (Math.random() - 0.5) * 14,
-          y: event.clientY + (Math.random() - 0.5) * 14,
-          vx: (Math.random() - 0.5) * 0.7,
-          vy: -0.3 - Math.random() * 0.6,
-          size: 3 + Math.random() * 3.5,
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * speed,
+          vy: -0.3 - Math.random() * (speed * 0.6),
+          size: 3.2 + Math.random() * 3.8,
           rot: Math.random() * Math.PI,
           color: palette[Math.floor(Math.random() * palette.length)],
           life: 1
         });
       }
+    }
+
+    var lastSpark = 0;
+    function handleMove(x, y) {
+      pointer.x = x;
+      pointer.y = y;
+      pointer.active = true;
+
+      var now = performance.now();
+      if (!reduceMotion && now - lastSpark > 40) {
+        lastSpark = now;
+        spawnSparks(x, y, 1, 0.9);
+      }
+    }
+
+    window.addEventListener("pointermove", function (event) {
+      handleMove(event.clientX, event.clientY);
     });
 
     window.addEventListener("pointerleave", function () {
@@ -386,20 +396,34 @@
 
     window.addEventListener("pointerdown", function (event) {
       if (reduceMotion) return;
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointer.active = true;
       ripples.push({ x: event.clientX, y: event.clientY, radius: 6, life: 1 });
-      for (var i = 0; i < 4; i++) {
-        sparks.push({
-          x: event.clientX,
-          y: event.clientY,
-          vx: (Math.random() - 0.5) * 1.8,
-          vy: (Math.random() - 0.5) * 1.8,
-          size: 3.5 + Math.random() * 3.5,
-          rot: Math.random() * Math.PI,
-          color: palette[i % palette.length],
-          life: 1
-        });
-      }
+      spawnSparks(event.clientX, event.clientY, 5, 1.8);
     });
+
+    window.addEventListener("touchstart", function (event) {
+      if (!event.touches || !event.touches.length) return;
+      var t = event.touches[0];
+      pointer.x = t.clientX;
+      pointer.y = t.clientY;
+      pointer.active = true;
+      if (!reduceMotion) {
+        ripples.push({ x: t.clientX, y: t.clientY, radius: 6, life: 1 });
+        spawnSparks(t.clientX, t.clientY, 5, 1.8);
+      }
+    }, { passive: true });
+
+    window.addEventListener("touchmove", function (event) {
+      if (!event.touches || !event.touches.length) return;
+      var t = event.touches[0];
+      handleMove(t.clientX, t.clientY);
+    }, { passive: true });
+
+    window.addEventListener("touchend", function () {
+      setTimeout(function () { pointer.active = false; }, 220);
+    }, { passive: true });
 
     window.addEventListener("resize", resize);
     resize();
