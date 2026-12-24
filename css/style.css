@@ -434,21 +434,31 @@ body {
 .case-card p { margin: 0; font-size: 15px; }
 
 .timeline {
-  border-left: 2px solid rgba(148, 187, 255, 0.35);
-  margin: 20px 0 24px 8px;
-  padding-left: 22px;
+  counter-reset: timeline;
+  border-left: 1px solid rgba(148, 187, 255, 0.28);
+  margin: 20px 0 24px 12px;
+  padding-left: 26px;
 }
-.timeline-item { position: relative; margin: 0 0 18px; }
+.timeline-item {
+  counter-increment: timeline;
+  position: relative;
+  margin: 0 0 20px;
+}
 .timeline-item::before {
-  content: "";
+  content: counter(timeline, decimal-leading-zero);
   position: absolute;
-  left: -29px;
-  top: 7px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--teal);
-  box-shadow: 0 0 0 4px #091020, 0 0 0 5px rgba(148, 187, 255, 0.45);
+  left: -39px;
+  top: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(11, 18, 34, 0.92);
+  border: 1px solid rgba(148, 187, 255, 0.35);
+  color: #9cc9ff;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: .04em;
 }
 .timeline-item strong { font-family: var(--sans); color: var(--heading); }
 
@@ -530,24 +540,20 @@ body {
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   margin: 8px 0;
-  padding: 12px 14px 12px 46px;
+  padding: 12px 14px 12px 42px;
   position: relative;
   background: rgba(13, 22, 42, 0.58);
 }
 .checklist li::before {
-  content: "✦";
+  content: "";
   position: absolute;
-  left: 14px;
-  top: 12px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(30, 58, 105, 0.65);
-  color: var(--teal);
-  font-family: var(--sans);
-  font-weight: 700;
+  left: 15px;
+  top: 16px;
+  width: 16px;
+  height: 16px;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5 6.3 11.8 13 4.5' fill='none' stroke='%239cc9ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .callout .evidence-list {
@@ -743,8 +749,8 @@ body {
   .post-title, .post-title a { font-size: 22px; }
   .prose th, .prose td { padding: 7px 9px; font-size: 13px; }
   .callout, .flow-chart { padding: 13px 14px; }
-  .checklist li { padding: 10px 12px 10px 42px; }
-  .checklist li::before { left: 11px; top: 11px; width: 20px; height: 20px; font-size: 12px; }
+  .checklist li { padding: 10px 12px 10px 38px; }
+  .checklist li::before { left: 12px; top: 14px; width: 15px; height: 15px; }
   .about { gap: 12px; }
   .avatar { flex: 0 0 60px; width: 60px; height: 60px; }
   pre { font-size: 12.5px; padding: 12px 14px; }
