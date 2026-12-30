@@ -210,21 +210,21 @@
     var tick = 0;
 
     var palette = [
-      "rgba(148, 178, 224, ", // moonlit silver-blue
-      "rgba(104, 134, 188, ", // nocturnal indigo-blue
-      "rgba(212, 180, 117, ", // antique witchy gold
-      "rgba(196, 212, 238, "  // pale starlight
+      "rgba(59, 130, 246, ",  // cobalt blue
+      "rgba(96, 165, 250, ",  // sapphire glow
+      "rgba(221, 181, 108, ", // keyhole gold
+      "rgba(147, 197, 253, "  // pale blue flame
     ];
 
     function makeStar() {
       var r = Math.random();
-      var kind = r < 0.14 ? "moon" : (r < 0.42 ? "diamond" : "dot");
+      var kind = r < 0.14 ? "moon" : (r < 0.28 ? "sigil" : (r < 0.52 ? "diamond" : "dot"));
       return {
         x: Math.random() * width,
         y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.22,
         vy: -0.06 - Math.random() * 0.14,
-        size: kind === "moon" ? 5.5 + Math.random() * 3.5 : (kind === "diamond" ? 3.5 + Math.random() * 3.5 : 1.1 + Math.random() * 1.6),
+        size: kind === "sigil" ? 8 + Math.random() * 7 : (kind === "moon" ? 5.5 + Math.random() * 3.5 : (kind === "diamond" ? 3.5 + Math.random() * 3 : 1.2 + Math.random() * 1.6)),
         kind: kind,
         color: palette[Math.floor(Math.random() * palette.length)],
         phase: Math.random() * Math.PI * 2,
@@ -242,7 +242,7 @@
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      var target = Math.max(28, Math.min(58, Math.round((width * height) / 30000)));
+      var target = Math.max(28, Math.min(56, Math.round((width * height) / 30000)));
       stars = Array.from({ length: target }, makeStar);
     }
 
@@ -278,6 +278,23 @@
       ctx.restore();
     }
 
+    function drawSigilRing(x, y, r, rot, fill, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.strokeStyle = fill + (alpha * 0.65) + ")";
+      ctx.lineWidth = 0.85;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.45, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function drawConstellations() {
       if (!pointer.active) return;
       for (var i = 0; i < stars.length; i++) {
@@ -285,11 +302,11 @@
         var dx = s.x - pointer.x;
         var dy = s.y - pointer.y;
         var d = Math.sqrt(dx * dx + dy * dy);
-        if (d < 150) {
+        if (d < 155) {
           ctx.beginPath();
           ctx.moveTo(pointer.x, pointer.y);
           ctx.lineTo(s.x, s.y);
-          ctx.strokeStyle = "rgba(164, 192, 235, " + ((1 - d / 150) * 0.22) + ")";
+          ctx.strokeStyle = "rgba(96, 165, 250, " + ((1 - d / 155) * 0.24) + ")";
           ctx.lineWidth = 0.8;
           ctx.stroke();
         }
@@ -330,7 +347,9 @@
         var alpha = Math.min(0.88, 0.26 + Math.sin(s.phase) * 0.2 + s.boost * 0.52);
         var scale = 1 + s.boost * 0.55;
 
-        if (s.kind === "moon") {
+        if (s.kind === "sigil") {
+          drawSigilRing(s.x, s.y, s.size * scale, s.rot, s.color, alpha);
+        } else if (s.kind === "moon") {
           drawCrescent(s.x, s.y, s.size * scale, s.rot, s.color, alpha);
         } else if (s.kind === "diamond") {
           drawDiamond(s.x, s.y, s.size * scale, s.rot, s.color, alpha);
