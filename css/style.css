@@ -358,7 +358,7 @@ body {
   display: block;
   width: 52px;
   height: 3px;
-  background: linear-gradient(90deg, #7fb3ff, #dbeafe);
+  background: linear-gradient(90deg, #7fb3ff, #d4b475);
   border-radius: 999px;
   margin-top: 9px;
 }
@@ -781,19 +781,19 @@ body {
 }
 
 .post-date::before {
-  content: "✦ ";
-  color: #9cc9ff;
-  text-shadow: 0 0 9px rgba(147, 197, 253, .75);
+  content: "☾ ";
+  color: #d4b475;
+  text-shadow: 0 0 8px rgba(212, 180, 117, .55);
 }
 
 .site-footer::before {
-  content: "✧  ·  ✦  ·  ✧";
+  content: "☾  ·  ✦  ·  ☽";
   display: block;
   flex-basis: 100%;
-  color: #7fb3ff;
+  color: #a4c0eb;
   letter-spacing: .55em;
   text-align: center;
-  text-shadow: 0 0 12px rgba(147, 197, 253, .55);
+  text-shadow: 0 0 10px rgba(148, 178, 224, .45);
 }
 
 .site-footer { border-color: var(--rule); }

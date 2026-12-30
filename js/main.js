@@ -210,25 +210,26 @@
     var tick = 0;
 
     var palette = [
-      "rgba(184, 216, 255, ", // ice blue
-      "rgba(127, 179, 255, ", // luminous azure
-      "rgba(255, 255, 255, ", // pearl white
-      "rgba(165, 196, 245, "  // soft silver-blue
+      "rgba(148, 178, 224, ", // moonlit silver-blue
+      "rgba(104, 134, 188, ", // nocturnal indigo-blue
+      "rgba(212, 180, 117, ", // antique witchy gold
+      "rgba(196, 212, 238, "  // pale starlight
     ];
 
     function makeStar() {
-      var isFourPoint = Math.random() < 0.42;
+      var r = Math.random();
+      var kind = r < 0.14 ? "moon" : (r < 0.42 ? "diamond" : "dot");
       return {
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -0.12 - Math.random() * 0.25,
-        size: isFourPoint ? 4 + Math.random() * 5 : 1.4 + Math.random() * 2.2,
-        isFourPoint: isFourPoint,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.06 - Math.random() * 0.14,
+        size: kind === "moon" ? 5.5 + Math.random() * 3.5 : (kind === "diamond" ? 3.5 + Math.random() * 3.5 : 1.1 + Math.random() * 1.6),
+        kind: kind,
         color: palette[Math.floor(Math.random() * palette.length)],
         phase: Math.random() * Math.PI * 2,
-        rot: Math.random() * Math.PI,
-        rotSpeed: (Math.random() - 0.5) * 0.015,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.008,
         boost: 0
       };
     }
@@ -241,65 +242,70 @@
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      var target = Math.max(32, Math.min(68, Math.round((width * height) / 26000)));
+      var target = Math.max(28, Math.min(58, Math.round((width * height) / 30000)));
       stars = Array.from({ length: target }, makeStar);
     }
 
-    function drawFourPointStar(x, y, r, rot, fill, alpha) {
+    function drawDiamond(x, y, r, rot, fill, alpha) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.beginPath();
-      var inner = r * 0.28;
-      for (var i = 0; i < 8; i++) {
-        var angle = (i * Math.PI) / 4;
-        var rad = i % 2 === 0 ? r : inner;
-        var px = Math.cos(angle) * rad;
-        var py = Math.sin(angle) * rad;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.45, 0);
+      ctx.lineTo(0, r);
+      ctx.lineTo(-r * 0.45, 0);
       ctx.closePath();
       ctx.fillStyle = fill + alpha + ")";
-      ctx.shadowColor = fill + Math.min(1, alpha + 0.2) + ")";
-      ctx.shadowBlur = r * 1.8;
+      ctx.shadowColor = fill + Math.min(0.8, alpha) + ")";
+      ctx.shadowBlur = r * 1.4;
       ctx.fill();
       ctx.restore();
     }
 
-    function drawRibbons() {
-      var ribbons = 3;
-      for (var i = 0; i < ribbons; i++) {
-        ctx.beginPath();
-        var baseY = height * (0.22 + i * 0.28);
-        ctx.moveTo(-40, baseY);
-        for (var x = 0; x <= width + 60; x += 60) {
-          var wave = Math.sin(x * 0.004 + tick * 0.008 + i * 2.1) * 42;
-          var mousePull = 0;
-          if (pointer.active) {
-            var dx = x - pointer.x;
-            var dy = baseY + wave - pointer.y;
-            var d = Math.sqrt(dx * dx + dy * dy);
-            if (d < 220) mousePull = ((220 - d) / 220) * (dy > 0 ? 18 : -18);
-          }
-          ctx.lineTo(x, baseY + wave + mousePull);
+    function drawCrescent(x, y, r, rot, fill, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0.35 * Math.PI, 1.65 * Math.PI, false);
+      ctx.arc(r * 0.42, 0, r * 0.78, 1.55 * Math.PI, 0.45 * Math.PI, true);
+      ctx.closePath();
+      ctx.fillStyle = fill + alpha + ")";
+      ctx.shadowColor = fill + Math.min(0.75, alpha) + ")";
+      ctx.shadowBlur = r * 1.3;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawConstellations() {
+      if (!pointer.active) return;
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        var dx = s.x - pointer.x;
+        var dy = s.y - pointer.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 150) {
+          ctx.beginPath();
+          ctx.moveTo(pointer.x, pointer.y);
+          ctx.lineTo(s.x, s.y);
+          ctx.strokeStyle = "rgba(164, 192, 235, " + ((1 - d / 150) * 0.22) + ")";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
         }
-        ctx.strokeStyle = i === 1 ? "rgba(219, 234, 254, 0.24)" : "rgba(127, 179, 255, 0.16)";
-        ctx.lineWidth = i === 1 ? 1.5 : 1.1;
-        ctx.stroke();
       }
     }
 
     function draw() {
       tick += 1;
       ctx.clearRect(0, 0, width, height);
-      drawRibbons();
+      drawConstellations();
 
       stars.forEach(function (s) {
         if (!reduceMotion) {
           s.x += s.vx;
           s.y += s.vy;
-          s.phase += 0.03;
+          s.phase += 0.02;
           s.rot += s.rotSpeed;
         }
 
@@ -314,18 +320,20 @@
           var dist = Math.sqrt(dx * dx + dy * dy);
           if (dist > 0 && dist < 135) {
             var force = (135 - dist) / 135;
-            s.x += (dx / dist) * force * 2.4;
-            s.y += (dy / dist) * force * 2.4;
-            s.boost = Math.min(1, s.boost + force * 0.25);
+            s.x += (dx / dist) * force * 2.1;
+            s.y += (dy / dist) * force * 2.1;
+            s.boost = Math.min(1, s.boost + force * 0.22);
           }
         }
         s.boost *= 0.94;
 
-        var alpha = Math.min(0.95, 0.35 + Math.sin(s.phase) * 0.25 + s.boost * 0.55);
-        var scale = 1 + s.boost * 0.65;
+        var alpha = Math.min(0.88, 0.26 + Math.sin(s.phase) * 0.2 + s.boost * 0.52);
+        var scale = 1 + s.boost * 0.55;
 
-        if (s.isFourPoint) {
-          drawFourPointStar(s.x, s.y, s.size * scale, s.rot, s.color, alpha);
+        if (s.kind === "moon") {
+          drawCrescent(s.x, s.y, s.size * scale, s.rot, s.color, alpha);
+        } else if (s.kind === "diamond") {
+          drawDiamond(s.x, s.y, s.size * scale, s.rot, s.color, alpha);
         } else {
           ctx.beginPath();
           ctx.arc(s.x, s.y, s.size * scale, 0, Math.PI * 2);
@@ -337,20 +345,20 @@
       sparks = sparks.filter(function (sp) {
         sp.x += sp.vx;
         sp.y += sp.vy;
-        sp.life -= 0.025;
+        sp.life -= 0.03;
         if (sp.life <= 0) return false;
-        drawFourPointStar(sp.x, sp.y, sp.size * sp.life, sp.rot, sp.color, sp.life * 0.85);
+        drawDiamond(sp.x, sp.y, sp.size * sp.life, sp.rot, sp.color, sp.life * 0.72);
         return true;
       });
 
       ripples = ripples.filter(function (r) {
-        r.radius += 2.6;
-        r.life -= 0.028;
+        r.radius += 2.2;
+        r.life -= 0.03;
         if (r.life <= 0) return false;
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(147, 197, 253, " + r.life * 0.5 + ")";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(212, 180, 117, " + r.life * 0.35 + ")";
+        ctx.lineWidth = 1;
         ctx.stroke();
         return true;
       });
