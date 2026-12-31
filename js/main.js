@@ -205,6 +205,7 @@
     var width = 0;
     var height = 0;
     var stars = [];
+    var bats = [];
     var sparks = [];
     var ripples = [];
     var tick = 0;
@@ -242,8 +243,55 @@
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      var target = Math.max(28, Math.min(56, Math.round((width * height) / 30000)));
+      var target = Math.max(24, Math.min(48, Math.round((width * height) / 34000)));
       stars = Array.from({ length: target }, makeStar);
+
+      var batCount = Math.max(8, Math.min(18, Math.round(width / 95)));
+      bats = Array.from({ length: batCount }, makeBat);
+    }
+
+    function makeBat() {
+      var dir = Math.random() < 0.5 ? 1 : -1;
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: dir * (0.45 + Math.random() * 0.55),
+        vy: (Math.random() - 0.5) * 0.28,
+        size: 7 + Math.random() * 6,
+        flap: Math.random() * Math.PI * 2,
+        flapSpeed: 0.14 + Math.random() * 0.09,
+        boost: 0
+      };
+    }
+
+    function drawBat(x, y, size, flap, vx, vy, alpha, boost) {
+      var wingY = Math.sin(flap) * size * 0.55;
+      var tilt = Math.atan2(vy, Math.abs(vx) + 0.5) * 0.45 * (vx < 0 ? -1 : 1);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tilt);
+      ctx.beginPath();
+      // Left wing
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(-size * 0.55, -size * 0.65 + wingY, -size, -wingY * 0.4);
+      ctx.quadraticCurveTo(-size * 0.55, size * 0.22 + wingY * 0.3, -size * 0.22, size * 0.18);
+      // Body & ears
+      ctx.lineTo(-size * 0.1, -size * 0.22);
+      ctx.lineTo(0, -size * 0.08);
+      ctx.lineTo(size * 0.1, -size * 0.22);
+      ctx.lineTo(size * 0.22, size * 0.18);
+      // Right wing
+      ctx.quadraticCurveTo(size * 0.55, size * 0.22 + wingY * 0.3, size, -wingY * 0.4);
+      ctx.quadraticCurveTo(size * 0.55, -size * 0.65 + wingY, 0, 0);
+      ctx.closePath();
+
+      ctx.fillStyle = boost > 0.15
+        ? "rgba(147, 197, 253, " + Math.min(0.9, alpha + 0.25) + ")"
+        : "rgba(96, 165, 250, " + alpha + ")";
+      ctx.shadowColor = "rgba(59, 130, 246, " + (0.35 + boost * 0.45) + ")";
+      ctx.shadowBlur = 6 + boost * 8;
+      ctx.fill();
+      ctx.restore();
     }
 
     function drawDiamond(x, y, r, rot, fill, alpha) {
@@ -359,6 +407,34 @@
           ctx.fillStyle = s.color + alpha + ")";
           ctx.fill();
         }
+      });
+
+      bats.forEach(function (b) {
+        if (!reduceMotion) {
+          b.x += b.vx * (1 + b.boost * 1.4);
+          b.y += b.vy + Math.sin(b.flap * 0.5) * 0.18;
+          b.flap += b.flapSpeed * (1 + b.boost * 1.2);
+        }
+
+        if (b.x < -30) b.x = width + 30;
+        if (b.x > width + 30) b.x = -30;
+        if (b.y < -30) b.y = height + 30;
+        if (b.y > height + 30) b.y = -30;
+
+        if (pointer.active) {
+          var dx = b.x - pointer.x;
+          var dy = b.y - pointer.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist > 0 && dist < 160) {
+            var force = (160 - dist) / 160;
+            b.x += (dx / dist) * force * 3.2;
+            b.y += (dy / dist) * force * 3.2;
+            b.boost = Math.min(1, b.boost + force * 0.3);
+          }
+        }
+        b.boost *= 0.93;
+
+        drawBat(b.x, b.y, b.size * (1 + b.boost * 0.25), b.flap, b.vx, b.vy, 0.42 + b.boost * 0.4, b.boost);
       });
 
       sparks = sparks.filter(function (sp) {
